@@ -1,0 +1,201 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Bảng từ điển đối chiếu tên gốc -> Tên Việt hóa mượt, đã bỏ chữ "Trái"
+local Translations = {
+    -- ================= KIẾM (SWORDS) =================
+    -- Cursed Dual Katana
+    ["Cursed Dual Katana"] = "Song Kiếm Nguyền Rủa",
+    ["Revolving Ravager"] = "Lốc Xoáy Hủy Diệt",
+    ["Slayer of Goliath"] = "Đồ Sát Khổng Lồ",
+
+    -- Midnight Blade
+    ["Midnight Blade"] = "Kiếm Bóng Đêm",
+    ["Portal Opening"] = "Khai Mở Không Gian",
+    ["Crescent Dash"] = "Lướt Trăng Khuyết",
+
+    -- True Triple Katana
+    ["True Triple Katana"] = "Chân Tam Kiếm",
+    ["Wolf Fang Rush"] = "Nanh Sói Tập Kích",
+    ["Dragon Hurricane"] = "Cuồng Phong Rồng Thần",
+
+    -- Yama
+    ["Yama"] = "Diêm Vương Kiếm",
+    ["Hell Slash"] = "Nhát Chém Địa Ngục",
+    ["Infernal Hurricane"] = "Bão Lửa Địa Ngục",
+
+    -- Tushita
+    ["Tushita"] = "Thiên Kiếm Tushita",
+    ["Heavenly Devastation"] = "Thiên Phạt Hủy Diệt",
+    ["Celestial Ravager"] = "Tàn Phá Thiên Giới",
+
+    -- Shark Anchor
+    ["Shark Anchor"] = "Mỏ Neo Cá Mập",
+    ["Typhoon Toss"] = "Cú Ném Bão Táp",
+    ["Armor Breaker"] = "Xuyên Phá Giáp Trụ",
+
+    -- Dragonheart
+    ["Dragonheart"] = "Long Tâm Kiếm",
+    ["Draconic Soar"] = "Rồng Thiêng Cất Cánh",
+    ["Inferno Sweep"] = "Quét Lửa Luyện Ngục",
+
+    -- Spikey Trident
+    ["Spikey Trident"] = "Đinh Ba Gai",
+    ["Tempestuous Kick"] = "Cú Đá Cuồng Phong",
+    ["Dough Hurricane"] = "Lốc Xoáy Mochi",
+
+    -- Gravity Blade
+    ["Gravity Blade"] = "Kiếm Trọng Lực",
+    ["Dimensional Grasp"] = "Bàn Tay Không Gian",
+    ["Lunar Blitz"] = "Đột Kích Ánh Trăng",
+
+    -- Dark Blade
+    ["Dark Blade"] = "Hắc Kiếm Bóng Tối",
+    ["One Thousand Slices"] = "Ngàn Nhát Chém",
+    ["Dark Air Slash"] = "Trảm Phong Bóng Tối",
+
+    -- ================= TRÁI ÁC QUỶ (BLOX FRUITS) =================
+    -- Dragon
+    ["Dragon"] = "Rồng Thần",
+    ["Heatwave Beam"] = "Tia Sóng Nhiệt",
+    ["Infernal Pincer"] = "Long Trảo Địa Ngục",
+    ["Scorching Downfall"] = "Mưa Lửa Hủy Diệt",
+    ["Imperial Evolution"] = "Hóa Thân Rồng Thần",
+    ["Draconic Meteor"] = "Thiên Thạch Rồng",
+
+    -- Portal
+    ["Portal"] = "Không Gian",
+    ["Portal Dash"] = "Lướt Không Gian",
+    ["Parallel Escape"] = "Ẩn Thân Dị Giới",
+    ["World Warp"] = "Dịch Chuyển Thế Giới",
+    ["Dimensional Rift"] = "Vết Nứt Không Gian",
+    ["Quantum Leap"] = "Bước Nhảy Lượng Tử",
+
+    -- Kitsune
+    ["Kitsune"] = "Cáo Chín Đuôi",
+    ["Accursed Enchantment"] = "Mê Hoặc Bị Nguyền",
+    ["Tails of Burning Agony"] = "Cửu Vĩ Hỏa Ngục",
+    ["Fox Fire Disruption"] = "Lửa Cáo Bùng Nổ",
+    ["Transformation"] = "Hóa Thân Yêu Hồ",
+    ["Wild Assault"] = "Tập Kích Hoang Dã",
+
+    -- Dough (Awakened)
+    ["Dough"] = "Mochi Thức Tỉnh",
+    ["Missile Jab"] = "Quyền Cước Tên Lửa",
+    ["Pastry River"] = "Dòng Chảy Mochi",
+    ["Piercing Clothesline"] = "Cú Quật Xuyên Phá",
+    ["Dough Fist Fusillade"] = "Loạt Đấm Mochi",
+    ["Scorching Donut"] = "Bánh Xe Rực Lửa",
+
+    -- Tiger / Leopard
+    ["Tiger"] = "Mãnh Hổ",
+    ["Leopard"] = "Báo Đốm",
+    ["Finger Revolver"] = "Chỉ Thương Xuyên Phá",
+    ["Spiraling Kick"] = "Liên Hoàn Cước Xoáy",
+    ["Afterimage Assault"] = "Đột Kích Ảo Ảnh",
+    ["Body Flicker"] = "Hóa Thân Mãnh Thú",
+
+    -- Rumble (Awakened)
+    ["Rumble"] = "Sấm Sét",
+    ["Sky Judgement"] = "Thiên Lôi Phán Quyết",
+    ["Lightning Beast"] = "Lôi Thú Xuất Kích",
+    ["Thunderball Destruction"] = "Cầu Sấm Hủy Diệt",
+    ["Thunderous Flash"] = "Tia Chớp Tức Thời",
+
+    -- Ice (Awakened)
+    ["Ice"] = "Băng Giá",
+    ["Cold Storm"] = "Bão Tuyết Băng Giá",
+    ["Ice Surge"] = "Sóng Băng Trào Dâng",
+    ["Glacial Epoch"] = "Kỷ Băng Hà",
+    ["Frozen Dragon"] = "Băng Long Xuất Kích",
+    ["Ice Skating"] = "Lướt Băng Tốc Độ",
+
+    -- Flame (Awakened)
+    ["Flame"] = "Ngọn Lửa",
+    ["Fire Bullets"] = "Hỏa Đạn Liên Thanh",
+    ["Burning Blast"] = "Vụ Nổ Rực Cháy",
+    ["Flaming Pillar"] = "Cột Lửa Khổng Lồ",
+    ["Hell's Core"] = "Hỏa Tâm Địa Ngục",
+    ["Rocket Flight"] = "Phi Hành Rực Lửa",
+
+    -- ================= SÚNG (GUNS) =================
+    -- Skull Guitar
+    ["Skull Guitar"] = "Đàn Ghi-ta Đầu Lâu",
+    ["Soul Shaker"] = "Chấn Động Linh Hồn",
+    ["El Rodolfo"] = "Giai Điệu Hủy Diệt",
+
+    -- Kabucha
+    ["Kabucha"] = "Ná Thần Kabucha",
+    ["Flying Bird"] = "Phi Điểu Xuyên Gió",
+    ["Intense Wind"] = "Cuồng Phong Dữ Dội",
+
+    -- ================= VÕ THUẬT (FIGHTING STYLES) =================
+    -- Sanguine Art
+    ["Sanguine Art"] = "Huyết Ma Quyền",
+    ["Bloodbane Drain"] = "Huyết Bức Hút Máu",
+    ["Scarlet Tear"] = "Vết Xé Đỏ Thẫm",
+    ["Devourer of Worlds"] = "Thôn Phệ Thế Giới",
+
+    -- Godhuman
+    ["Godhuman"] = "Thần Nhân Quyền",
+    ["Soaring Beast"] = "Thần Thú Lao Lên",
+    ["Heaven and Earth"] = "Thiên Địa Chấn Động",
+    ["Sixth Realm Gun"] = "Thần Thương Lục Đạo",
+
+    -- Dragon Talon
+    ["Dragon Talon"] = "Long Trảo Quyền",
+    ["Talon Gore"] = "Long Trảo Xé Xác",
+    ["Ember Annihilation"] = "Tàn Tro Hủy Diệt",
+    ["Infernal Vortex"] = "Vòng Xoáy Địa Ngục",
+
+    -- Electric Claw
+    ["Electric Claw"] = "Lôi Điện Trảo",
+    ["Electric Flash"] = "Tia Chớp Lóe Sáng",
+    ["Lightning Thrust"] = "Cú Đâm Sấm Sét",
+    ["Thunderclap and Flash"] = "Sấm Rền Chớp Giật",
+
+    -- Sharkman Karate
+    ["Sharkman Karate"] = "Karate Người Cá",
+    ["Twelve Water Palms"] = "Thập Nhị Thủy Chưởng",
+    ["Pressure Vortex"] = "Vòng Xoáy Áp Lực",
+    ["Great Sea Spear"] = "Thương Hải Thần Thương",
+}
+
+-- Hàm xử lý đổi chữ và chỉnh Font hỗ trợ tiếng Việt không lỗi dấu
+local function ApplyTranslation(label)
+    if not (label:IsA("TextLabel") or label:IsA("TextButton")) then return end
+
+    local function UpdateText()
+        local currentText = label.Text
+        local translated = Translations[currentText]
+        
+        if translated and currentText ~= translated then
+            label.FontFace = Font.new(
+                "rbxasset://fonts/families/GothamSSm.json",
+                Enum.FontWeight.Bold,
+                Enum.FontStyle.Normal
+            )
+            label.Text = translated
+        end
+    end
+
+    UpdateText()
+    label:GetPropertyChangedSignal("Text"):Connect(UpdateText)
+end
+
+-- Quét toàn bộ GUI hiện tại và các phần tử mới sinh ra sau này
+local function InitTranslator()
+    local MainGui = PlayerGui:WaitForChild("Main", 15)
+    if not MainGui then return end
+
+    for _, descendant in ipairs(MainGui:GetDescendants()) do
+        ApplyTranslation(descendant)
+    end
+
+    MainGui.DescendantAdded:Connect(function(descendant)
+        ApplyTranslation(descendant)
+    end)
+end
+
+task.spawn(InitTranslator)
