@@ -1,7 +1,4 @@
--- ==========================================
--- 1. CẤU HÌNH BẢNG MÀU
--- ==========================================
--- Bảng 1: Xanh Cyan Neon (Midnight Blade)
+
 local CyanCore       = Color3.fromRGB(180, 255, 255)
 local CyanNeon       = Color3.fromRGB(0, 255, 255)
 local CyanDeep       = Color3.fromRGB(0, 180, 255)
@@ -13,18 +10,18 @@ local CyanGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(1.0, CyanDeep)
 })
 
--- Bảng 2: Kitsune Galaxy (Sanguine Art & Các kiếm PvP)
+
 local GalaxyDeepBlue = Color3.fromRGB(15, 45, 210)
 local GalaxyPurple   = Color3.fromRGB(145, 20, 235)
 
 local GalaxyGradient = ColorSequence.new({
-    ColorSequenceKeypoint.new(0.00, CyanNeon),       -- Lóe cyan ít ở đầu mũi
-    ColorSequenceKeypoint.new(0.12, GalaxyDeepBlue), -- Chuyển nhanh sang xanh đậm
-    ColorSequenceKeypoint.new(0.55, GalaxyPurple),   -- Tím chủ đạo
+    ColorSequenceKeypoint.new(0.00, CyanNeon),      
+    ColorSequenceKeypoint.new(0.12, GalaxyDeepBlue), 
+    ColorSequenceKeypoint.new(0.55, GalaxyPurple),   
     ColorSequenceKeypoint.new(1.00, GalaxyDeepBlue)
 })
 
--- Bảng 3: Tím Chủ Đạo (Trái Portal)
+
 local PortalDark       = Color3.fromRGB(95, 10, 185)
 local PortalBright     = Color3.fromRGB(185, 50, 255)
 local OverbrightPurple = Color3.fromRGB(320, 90, 450)
@@ -35,20 +32,18 @@ local PortalGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(1.0, PortalBright)
 })
 
--- Bảng 4: Đen Trắng Amaterasu (Trái Flame / Lửa)
+
 local FlameBlack = Color3.fromRGB(10, 10, 10)
 local FlameWhite = Color3.fromRGB(255, 255, 255)
 
 local FlameGradient = ColorSequence.new({
-    ColorSequenceKeypoint.new(0.0, FlameWhite), -- Lóe trắng ở tâm/đầu ngọn lửa
-    ColorSequenceKeypoint.new(0.25, FlameBlack), -- Chuyển sang ngọn lửa đen chủ đạo
+    ColorSequenceKeypoint.new(0.0, FlameWhite), 
+    ColorSequenceKeypoint.new(0.25, FlameBlack), 
     ColorSequenceKeypoint.new(0.85, FlameBlack),
-    ColorSequenceKeypoint.new(1.0, FlameWhite)  -- Viền trắng ở đuôi lửa
+    ColorSequenceKeypoint.new(1.0, FlameWhite)  
 })
 
--- ==========================================
--- 2. TỪ KHÓA NHẬN DIỆN CHIÊU THỨC CHUẨN
--- ==========================================
+
 local MidnightKeywords = {
     "midnight", "portal opening", "opening", "crescent", "cresent"
 }
@@ -80,7 +75,7 @@ local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local LocalPlayer = Players.LocalPlayer
 
--- Hàm phân loại hiệu ứng (Ưu tiên Midnight -> Portal -> Flame -> Galaxy)
+
 local function GetEffectType(obj)
     local current = obj
     for i = 1, 5 do
@@ -108,9 +103,7 @@ local function GetEffectType(obj)
     return nil
 end
 
--- ==========================================
--- 3. HÀM ÁP DỤNG MÀU & XỬ LÝ TEXTURE
--- ==========================================
+
 local function ApplyColor(obj, effectType)
     local seq, solidColor, brightColor, overbright
 
@@ -129,7 +122,7 @@ local function ApplyColor(obj, effectType)
         solidColor = FlameBlack
         brightColor = FlameWhite
         overbright = FlameWhite
-    else -- Galaxy
+    else 
         seq = GalaxyGradient
         solidColor = GalaxyDeepBlue
         brightColor = CyanNeon
@@ -138,7 +131,7 @@ local function ApplyColor(obj, effectType)
 
     if obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") then
         obj.Color = seq
-        -- Với lửa đen, giữ LightEmission = 0.2 để màu đen không bị biến thành trong suốt
+
         obj.LightEmission = (effectType == "Flame") and 0.2 or 1
     elseif obj:IsA("PointLight") or obj:IsA("SpotLight") or obj:IsA("SurfaceLight") then
         obj.Color = brightColor
@@ -172,9 +165,7 @@ local function ApplyColor(obj, effectType)
     end
 end
 
--- ==========================================
--- 4. TỰ ĐỘNG ĐỔI MÀU KIẾM MIDNIGHT BLADE TRÊN TAY
--- ==========================================
+
 local function RecolorEquippedMidnight(character)
     if not character then return end
     for _, item in ipairs(character:GetChildren()) do
@@ -193,7 +184,7 @@ local function RecolorEquippedMidnight(character)
     end
 end
 
--- Lắng nghe hiệu ứng chiêu thức mới
+
 Workspace.DescendantAdded:Connect(function(descendant)
     task.wait()
     if not descendant or not descendant.Parent then return end
@@ -204,7 +195,7 @@ Workspace.DescendantAdded:Connect(function(descendant)
     end
 end)
 
--- Lắng nghe khi cầm Midnight Blade
+
 local function SetupCharacterEvents(char)
     RecolorEquippedMidnight(char)
     char.ChildAdded:Connect(function()
