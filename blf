@@ -209,4 +209,16 @@ if LocalPlayer.Character then
 end
 LocalPlayer.CharacterAdded:Connect(SetupCharacterEvents)
 
-print("Đã kích hoạt Full Script: Midnight Cyan + Sanguine/Kiếm Galaxy + Portal Tím + Flame Đen Trắng!")
+local StarterGui = game:GetService("StarterGui")
+
+local function SendNotify(title, text, duration)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = say wallahi bro,
+            Text = cake cake cake,
+            Duration = duration or 3, 
+            
+        })
+    end)
+end
+print ("gay++")
