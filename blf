@@ -19,7 +19,6 @@ local CyanGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(1.0, CyanDeep)
 })
 
-
 local GalaxyDeepBlue = Color3.fromRGB(15, 45, 210)
 local GalaxyPurple   = Color3.fromRGB(145, 20, 235)
 
@@ -29,7 +28,6 @@ local GalaxyGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(0.55, GalaxyPurple),   
     ColorSequenceKeypoint.new(1.00, GalaxyDeepBlue)
 })
-
 
 local PortalDark       = Color3.fromRGB(95, 10, 185)
 local PortalBright     = Color3.fromRGB(185, 50, 255)
@@ -41,7 +39,6 @@ local PortalGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(1.0, PortalBright)
 })
 
-
 local FlameBlack = Color3.fromRGB(10, 10, 10)
 local FlameWhite = Color3.fromRGB(255, 255, 255)
 
@@ -51,7 +48,6 @@ local FlameGradient = ColorSequence.new({
     ColorSequenceKeypoint.new(0.85, FlameBlack),
     ColorSequenceKeypoint.new(1.0, FlameWhite)  
 })
-
 
 local MidnightKeywords = {
     "midnight", "portal opening", "opening", "crescent", "cresent"
@@ -70,20 +66,17 @@ local FlameKeywords = {
 local GalaxyKeywords = {
     -- Sanguine Art
     "sanguine", "goreslash", "bloodbane", "drain", "scarlet", "tear", "devourer", "blood", "vampire",
-    -- CDK, Yama, Tushita, Shark Anchor, Dragonheart, Spikey, Gravity, TTK
+    -- CDK, Tushita, Gravity Blade, TTK (Đã xóa Yama, Spikey Trident, Shark Anchor, Dragonheart & các từ khóa chung)
     "cursed", "dual", "katana", "cdk", "revolving", "ravager", "slayer", "goliath",
-    "yama", "tushita", "hellish", "infernal", "heavenly", "celestial",
-    "shark", "anchor", "typhoon", "toss", "armor", "breaker",
-    "dragonheart", "draconic", "blitz", "catastrophe",
-    "spikey", "trident", "hurricane", "flying", "pull",
+    "tushita", "heavenly", "celestial",
     "gravity", "grasp", "lunar",
-    "triple", "ttk", "wolf", "fang", "slash", "blade", "sword"
+    "triple", "ttk", "wolf", "fang"
 }
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
+local StarterGui = game:GetService("StarterGui")
 local LocalPlayer = Players.LocalPlayer
-
 
 local function GetEffectType(obj)
     local current = obj
@@ -112,7 +105,6 @@ local function GetEffectType(obj)
     return nil
 end
 
-
 local function ApplyColor(obj, effectType)
     local seq, solidColor, brightColor, overbright
 
@@ -140,7 +132,6 @@ local function ApplyColor(obj, effectType)
 
     if obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") then
         obj.Color = seq
-
         obj.LightEmission = (effectType == "Flame") and 0.2 or 1
     elseif obj:IsA("PointLight") or obj:IsA("SpotLight") or obj:IsA("SurfaceLight") then
         obj.Color = brightColor
@@ -174,7 +165,6 @@ local function ApplyColor(obj, effectType)
     end
 end
 
-
 local function RecolorEquippedMidnight(character)
     if not character then return end
     for _, item in ipairs(character:GetChildren()) do
@@ -193,7 +183,6 @@ local function RecolorEquippedMidnight(character)
     end
 end
 
-
 Workspace.DescendantAdded:Connect(function(descendant)
     task.wait()
     if not descendant or not descendant.Parent then return end
@@ -203,7 +192,6 @@ Workspace.DescendantAdded:Connect(function(descendant)
         ApplyColor(descendant, effectType)
     end
 end)
-
 
 local function SetupCharacterEvents(char)
     RecolorEquippedMidnight(char)
@@ -218,16 +206,15 @@ if LocalPlayer.Character then
 end
 LocalPlayer.CharacterAdded:Connect(SetupCharacterEvents)
 
-local StarterGui = game:GetService("StarterGui")
-
 local function SendNotify(title, text, duration)
     pcall(function()
         StarterGui:SetCore("SendNotification", {
-            Title = say wallahi bro,
-            Text = cake cake cake,
-            Duration = duration or 3, 
-            
+            Title = title or "say wallahi bro",
+            Text = text or "cake cake cake",
+            Duration = duration or 3
         })
     end)
 end
-print ("gay++")
+
+SendNotify("say wallahi bro", "cake cake cake", 3)
+print("gay++")
