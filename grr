@@ -250,7 +250,6 @@ if LocalPlayer.Character then OnChar(LocalPlayer.Character) end
 LocalPlayer.CharacterAdded:Connect(OnChar)
 
 Workspace.DescendantAdded:Connect(function(desc)
-Hãy thận trọng khi sử dụng mã.
 task.wait()
 if not desc or not desc.Parent then return end
 local cat = GetCategory(desc)
