@@ -1,0 +1,247 @@
+--[[
+$$$$$$$\   $$$$$$\  $$\      $$\ $$\      $$\
+$$  __$$\ $$  __$$\ $$$\    $$$ |$$$\    $$$ |
+$$ |  $$ |$$ /  $$ |$$$$\  $$$$ |$$$$\  $$$$ |
+$$  __$$\ $$ |  $$ |$$ \$$$  $$ |$$ \$$$  $$ |
+$$ |  $$ |$$ |  $$ |$$ |\$  /$$ |$$ |\$  /$$ |
+$$$$$$$  | $$$$$$  |$$ | \_/ $$ |$$ | \_/ $$ |
+\_______/  \______/ \__|     \__|\__|     \__|
+]]--
+
+-- ==========================================
+-- 1. CẤU HÌNH TRỰC TIẾP (KHÔNG LƯU FILE)
+-- ==========================================
+getgenv().AmaterasuConfig = {
+    MasterEnabled = true,       -- true = Bật script | false = Tắt toàn bộ
+    RainbowMode = false,        -- true = Đổi màu 7 sắc cầu vồng | false = Dùng màu bên dưới
+    RainbowSpeed = 4,           -- Tốc độ đổi màu cầu vồng
+    OnlyMyEffects = true,       -- true = Chỉ đổi màu chiêu của bạn | false = Cả server
+
+    Colors = {
+        CoreColor = {10, 10, 10},       -- Màu lõi (Mặc định: Đen)
+        EdgeColor = {255, 255, 255},    -- Màu viền (Mặc định: Trắng)
+        LightEmission = 0.15            -- 0.15 cho màu tối (Đen/Đỏ đậm) | 1 cho màu sáng (Cyan/Tím/Vàng)
+    },
+
+    Targets = {
+        Portal = true,
+        Flame = true,
+        SanguineArt = true,
+        MidnightBlade = true,
+        FoxLamp = true,
+        OtherSwords = true      -- CDK, Tushita, Gravity Blade, TTK
+    }
+}
+
+-- ==========================================
+-- 2. KHỞI TẠO HỆ THỐNG & BẢNG MÀU
+-- ==========================================
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+local function ToColor3(tbl, fallback)
+    if type(tbl) ~= "table" then return fallback end
+    return Color3.fromRGB(tbl[1] or 255, tbl[2] or 255, tbl[3] or 255)
+end
+
+local function GetPalette()
+    local cfg = getgenv().AmaterasuConfig
+    local core = ToColor3(cfg.Colors.CoreColor, Color3.fromRGB(10, 10, 10))
+    local edge = ToColor3(cfg.Colors.EdgeColor, Color3.fromRGB(255, 255, 255))
+    local emit = tonumber(cfg.Colors.LightEmission) or 0.15
+    local grad = ColorSequence.new({
+        ColorSequenceKeypoint.new(0.00, edge),
+        ColorSequenceKeypoint.new(0.20, core),
+        ColorSequenceKeypoint.new(0.85, core),
+        ColorSequenceKeypoint.new(1.00, edge)
+    })
+    return core, edge, emit, grad
+end
+
+local Keywords = {
+    MidnightBlade = {"midnight", "portal opening", "opening", "crescent", "cresent"},
+    Portal = {"portal", "leap", "dash", "parallel", "escape", "world", "warp", "dimensional", "rift", "quantum"},
+    FoxLamp = {"fox", "lamp", "scorching", "azure", "firestorm", "kitsune"},
+    Flame = {"flame", "fire", "bullet", "burning", "column", "collumn", "destroyer", "prominence", "burst", "flaming", "vortex", "hell", "core", "rocket", "flight", "ember"},
+    SanguineArt = {"sanguine", "goreslash", "bloodbane", "drain", "scarlet", "tear", "devourer", "blood", "vampire"},
+    OtherSwords = {"cursed", "dual", "katana", "cdk", "revolving", "ravager", "slayer", "goliath", "tushita", "heavenly", "celestial", "gravity", "grasp", "lunar", "triple", "ttk", "wolf", "fang"}
+}
+local CheckOrder = {"MidnightBlade", "Portal", "FoxLamp", "Flame", "SanguineArt", "OtherSwords"}
+
+local LastAction = 0
+local MyId = tostring(LocalPlayer.UserId)
+local MyName = string.lower(LocalPlayer.Name)
+
+-- ==========================================
+-- 3. BỘ LỌC CHIÊU CỦA BẠN & PHÂN LOẠI
+-- ==========================================
+local function IsMyEffect(obj)
+    local cfg = getgenv().AmaterasuConfig
+    if not cfg.OnlyMyEffects then return true end
+    local char = LocalPlayer.Character
+    if not char then return false end
+    if obj:IsDescendantOf(char) then return true end
+
+    local cur = obj
+    for _ = 1, 5 do
+        if not cur or cur == Workspace then break end
+        local name = string.lower(cur.Name)
+        if string.find(name, MyName, 1, true) or string.find(name, MyId, 1, true) then return true end
+        local owner = cur:GetAttribute("Owner") or cur:GetAttribute("UserId")
+        if owner and (tostring(owner) == MyId or string.lower(tostring(owner)) == MyName) then return true end
+        cur = cur.Parent
+    end
+
+    if (tick() - LastAction) <= 1.2 then
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        local pos = obj:IsA("BasePart") and obj.Position or (obj:IsA("Attachment") and obj.WorldPosition) or (obj.Parent and obj.Parent:IsA("BasePart") and obj.Parent.Position)
+        if hrp and (not pos or (hrp.Position - pos).Magnitude <= 85) then return true end
+    end
+    return false
+end
+
+local function GetCategory(obj)
+    local cfg = getgenv().AmaterasuConfig
+    if not cfg.MasterEnabled then return nil end
+    local cur = obj
+    for _ = 1, 5 do
+        if not cur or cur == Workspace then break end
+        local name = string.lower(cur.Name)
+        for _, grp in ipairs(CheckOrder) do
+            if cfg.Targets[grp] then
+                for _, kw in ipairs(Keywords[grp]) do
+                    if string.find(name, kw) then return grp end
+                end
+            end
+        end
+        cur = cur.Parent
+    end
+    return nil
+end
+
+-- ==========================================
+-- 4. ÁP DỤNG MÀU (GIỮ TEXTURE ĐỂ KHÔNG BỊ VUÔNG)
+-- ==========================================
+local RainbowList = {}
+
+local function ApplyColor(obj, cat, rCol, rSeq)
+    local coreCol, edgeCol, emit, grad = GetPalette()
+    local isR = (rCol ~= nil)
+    local mainC = isR and rCol or coreCol
+    local lightC = isR and rCol or edgeCol
+    local seq = isR and rSeq or grad
+
+    if obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") then
+        obj.Color = seq
+        obj.LightEmission = isR and 1 or emit
+    elseif obj:IsA("PointLight") or obj:IsA("SpotLight") or obj:IsA("SurfaceLight") then
+        obj.Color = lightC
+    elseif obj:IsA("Highlight") then
+        obj.FillColor = mainC
+        obj.OutlineColor = lightC
+    elseif obj:IsA("Decal") or obj:IsA("Texture") then
+        obj.Color3 = mainC
+    elseif (obj:IsA("MeshPart") or obj:IsA("BasePart")) and cat ~= "Flame" then
+        local function paint()
+            -- Chỉ tô màu các khối thực sự đặc (Transparency < 0.5) và KHÔNG xóa TextureID để tránh hiện khung vuông
+            if not obj or not obj.Parent or obj.Transparency >= 0.5 then return end
+            local mdl = obj:FindFirstAncestorOfClass("Model")
+            if not (mdl and mdl:FindFirstChild("Humanoid")) then
+                if obj:IsA("MeshPart") then
+                    obj.Color = mainC
+                else
+                    local mesh = obj:FindFirstChildOfClass("SpecialMesh")
+                    if mesh then
+                        obj.Color = mainC
+                        mesh.VertexColor = isR and Vector3.new(mainC.R, mainC.G, mainC.B) or Vector3.new(0.05, 0.05, 0.05)
+                    end
+                end
+            end
+        end
+        if isR then paint() else task.delay(0.05, paint) end
+    end
+end
+
+RunService.RenderStepped:Connect(function()
+    local cfg = getgenv().AmaterasuConfig
+    if not cfg.MasterEnabled or not cfg.RainbowMode or #RainbowList == 0 then return end
+    local spd = math.max(0.5, cfg.RainbowSpeed or 4)
+    local rCol = Color3.fromHSV((tick() % spd) / spd, 1, 1)
+    local rSeq = ColorSequence.new(rCol)
+    for i = #RainbowList, 1, -1 do
+        local v = RainbowList[i]
+        if v.Obj and v.Obj.Parent then
+            ApplyColor(v.Obj, v.Cat, rCol, rSeq)
+        else
+            table.remove(RainbowList, i)
+        end
+    end
+end)
+
+-- ==========================================
+-- 5. ĐỔI MÀU VŨ KHÍ CẦM TAY & SỰ KIỆN
+-- ==========================================
+local function RecolorWeapons(char)
+    local cfg = getgenv().AmaterasuConfig
+    if not char or not cfg.MasterEnabled then return end
+    local coreCol, _, emit, grad = GetPalette()
+
+    for _, tool in ipairs(char:GetChildren()) do
+        if tool:IsA("Tool") then
+            local n = string.lower(tool.Name)
+            local cat = (cfg.Targets.MidnightBlade and string.find(n, "midnight") and "MidnightBlade") or (cfg.Targets.FoxLamp and (string.find(n, "fox") or string.find(n, "lamp")) and "FoxLamp")
+            if cat then
+                for _, p in ipairs(tool:GetDescendants()) do
+                    if (p:IsA("BasePart") or p:IsA("MeshPart")) and p.Transparency < 0.5 then
+                        p.Color = coreCol
+                        if cfg.RainbowMode then table.insert(RainbowList, {Obj = p, Cat = cat}) end
+                    elseif p:IsA("ParticleEmitter") or p:IsA("Trail") or p:IsA("Beam") then
+                        p.Color = grad
+                        p.LightEmission = emit
+                        if cfg.RainbowMode then table.insert(RainbowList, {Obj = p, Cat = cat}) end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local Keys = {[Enum.KeyCode.Z]=true, [Enum.KeyCode.X]=true, [Enum.KeyCode.C]=true, [Enum.KeyCode.V]=true, [Enum.KeyCode.F]=true}
+UserInputService.InputBegan:Connect(function(inp, gp)
+    if not gp and (Keys[inp.KeyCode] or inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+        LastAction = tick()
+    end
+end)
+
+local function OnChar(char)
+    RecolorWeapons(char)
+    char.ChildAdded:Connect(function(c)
+        if c:IsA("Tool") then LastAction = tick(); task.wait(0.1); RecolorWeapons(char) end
+    end)
+    local hum = char:WaitForChild("Humanoid", 5)
+    if hum then hum.AnimationPlayed:Connect(function() LastAction = tick() end) end
+end
+
+if LocalPlayer.Character then OnChar(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(OnChar)
+
+Workspace.DescendantAdded:Connect(function(desc)
+    task.wait()
+    if not desc or not desc.Parent then return end
+    local cat = GetCategory(desc)
+    if cat and IsMyEffect(desc) then
+Hãy thận trọng khi sử dụng mã.
+ApplyColor(desc, cat)
+if getgenv().AmaterasuConfig.RainbowMode then
+table.insert(RainbowList, {Obj = desc, Cat = cat})
+end
+end
+end)
+pcall(function()
+StarterGui:SetCore("SendNotification", {Title = "say wallahi bro", Text = "cake cake cake", Duration = 3})
+end)
+print("gay++")
