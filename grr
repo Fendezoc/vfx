@@ -1,0 +1,346 @@
+--[[
+$$$$$$$\   $$$$$$\  $$\      $$\ $$\      $$\
+$$  __$$\ $$  __$$\ $$$\    $$$ |$$$\    $$$ |
+$$ |  $$ |$$ /  $$ |$$$$\  $$$$ |$$$$\  $$$$ |
+$$  __$$\ $$ |  $$ |$$ \$$$  $$ |$$ \$$$  $$ |
+$$ |  $$ |$$ |  $$ |$$ |\$  /$$ |$$ |\$  /$$ |
+$$$$$$$  | $$$$$$  |$$ | \_/ $$ |$$ | \_/ $$ |
+\_______/  \______/ \__|     \__|\__|     \__|
+]]--
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ==========================================
+-- 1. CẤU HÌNH FILE JSON LƯU TRONG MÁY
+-- ==========================================
+local ConfigFileName = "Amaterasu_Config.json"
+
+local DefaultConfig = {
+    MasterEnabled = true,       -- Bật/tắt toàn bộ script
+    RainbowMode = false,        -- true = Đổi màu 7 sắc cầu vồng | false = Màu Đen Trắng Amaterasu
+    RainbowSpeed = 4,           -- Tốc độ chuyển màu cầu vồng (số càng nhỏ đổi càng nhanh)
+    OnlyMyEffects = true,       -- true = Chỉ đổi màu chiêu của bạn | false = Đổi màu cả server
+    AutoReloadSeconds = 2,      -- Tự động cập nhật khi bạn sửa và lưu file JSON
+
+    -- Chỉ định từng món được phép đổi màu (true = bật, false = tắt)
+    Targets = {
+        Portal = true,
+        Flame = true,
+        SanguineArt = true,
+        MidnightBlade = true,
+        FoxLamp = true,
+        OtherSwords = true      -- Gồm CDK, Tushita, Gravity Blade, TTK
+    }
+}
+
+local function LoadConfig()
+    if writefile and readfile and isfile then
+        if not isfile(ConfigFileName) then
+            writefile(ConfigFileName, HttpService:JSONEncode(DefaultConfig))
+            return DefaultConfig
+        else
+            local ok, decoded = pcall(function()
+                return HttpService:JSONDecode(readfile(ConfigFileName))
+            end)
+            if ok and type(decoded) == "table" and type(decoded.Targets) == "table" then
+                return decoded
+            else
+                return DefaultConfig
+            end
+        end
+    end
+    return DefaultConfig
+end
+
+local Config = LoadConfig()
+
+-- ==========================================
+-- 2. BẢNG MÀU AMATERASU & DANH SÁCH TỪ KHÓA
+-- ==========================================
+local AmaterasuBlack = Color3.fromRGB(10, 10, 10)
+local AmaterasuWhite = Color3.fromRGB(255, 255, 255)
+
+local AmaterasuGradient = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.00, AmaterasuWhite),
+    ColorSequenceKeypoint.new(0.20, AmaterasuBlack),
+    ColorSequenceKeypoint.new(0.85, AmaterasuBlack),
+    ColorSequenceKeypoint.new(1.00, AmaterasuWhite)
+})
+
+local KeywordGroups = {
+    MidnightBlade = {
+        "midnight", "portal opening", "opening", "crescent", "cresent"
+    },
+    Portal = {
+        "portal", "leap", "dash", "parallel", "escape", "world", "warp", "dimensional", "rift", "quantum"
+    },
+    FoxLamp = {
+        "fox", "lamp", "scorching", "azure", "firestorm", "kitsune"
+    },
+    Flame = {
+        "flame", "fire", "bullet", "burning", "column", "collumn", "destroyer", 
+        "prominence", "burst", "flaming", "vortex", "hell", "core", "rocket", "flight", "ember"
+    },
+    SanguineArt = {
+        "sanguine", "goreslash", "bloodbane", "drain", "scarlet", "tear", "devourer", "blood", "vampire"
+    },
+    OtherSwords = {
+        "cursed", "dual", "katana", "cdk", "revolving", "ravager", "slayer", "goliath",
+        "tushita", "heavenly", "celestial",
+        "gravity", "grasp", "lunar",
+        "triple", "ttk", "wolf", "fang"
+    }
+}
+
+local LastActionTime = 0
+local MyUserIdStr = tostring(LocalPlayer.UserId)
+local MyNameLower = string.lower(LocalPlayer.Name)
+
+-- Kiểm tra hiệu ứng có thuộc về bạn không
+local function IsMyEffect(obj)
+    if not Config.OnlyMyEffects then return true end
+    local char = LocalPlayer.Character
+    if not char then return false end
+
+    if obj:IsDescendantOf(char) then return true end
+
+    local current = obj
+    for i = 1, 5 do
+        if not current or current == Workspace then break end
+        local lowerName = string.lower(current.Name)
+        
+        if string.find(lowerName, MyNameLower, 1, true) or string.find(lowerName, MyUserIdStr, 1, true) then
+            return true
+        end
+        
+        local ownerVal = current:GetAttribute("Owner") or current:GetAttribute("UserId")
+        if ownerVal and (tostring(ownerVal) == MyUserIdStr or string.lower(tostring(ownerVal)) == MyNameLower) then
+            return true
+        end
+        
+        current = current.Parent
+    end
+
+    if (tick() - LastActionTime) <= 1.2 then
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        local objPos = nil
+
+        if obj:IsA("BasePart") then
+            objPos = obj.Position
+        elseif obj:IsA("Attachment") then
+            objPos = obj.WorldPosition
+        elseif obj.Parent and obj.Parent:IsA("BasePart") then
+            objPos = obj.Parent.Position
+        end
+
+        if hrp and objPos then
+            if (hrp.Position - objPos).Magnitude <= 85 then return true end
+        elseif hrp and not objPos then
+            return true
+        end
+    end
+
+    return false
+end
+
+-- Xác định nhóm chiêu thức (chỉ trả về nếu Targets trong Config đang bật true)
+local function GetMatchedCategory(obj)
+    if not Config.MasterEnabled then return nil end
+    local current = obj
+    local checkOrder = {"MidnightBlade", "Portal", "FoxLamp", "Flame", "SanguineArt", "OtherSwords"}
+
+    for i = 1, 5 do
+        if not current or current == Workspace then break end
+        local lowerName = string.lower(current.Name)
+
+        for _, groupName in ipairs(checkOrder) do
+            if Config.Targets[groupName] then
+                for _, kw in ipairs(KeywordGroups[groupName]) do
+                    if string.find(lowerName, kw) then
+                        return groupName
+                    end
+                end
+            end
+        end
+
+        current = current.Parent
+    end
+    return nil
+end
+
+-- ==========================================
+-- 3. HÀM ÁP DỤNG MÀU & QUẢN LÝ RAINBOW
+-- ==========================================
+local ActiveRainbowObjects = {}
+
+local function ApplyEffectColor(obj, category, customColor, customSeq)
+    local isRainbow = (customColor ~= nil)
+    local mainColor = isRainbow and customColor or AmaterasuBlack
+    local lightColor = isRainbow and customColor or AmaterasuWhite
+    local seq = isRainbow and customSeq or AmaterasuGradient
+
+    if obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") then
+        obj.Color = seq
+        obj.LightEmission = isRainbow and 1 or 0.15
+    elseif obj:IsA("PointLight") or obj:IsA("SpotLight") or obj:IsA("SurfaceLight") then
+        obj.Color = lightColor
+    elseif obj:IsA("Highlight") then
+        obj.FillColor = mainColor
+        obj.OutlineColor = lightColor
+    elseif obj:IsA("Decal") or obj:IsA("Texture") then
+        obj.Color3 = mainColor
+    elseif obj:IsA("MeshPart") or obj:IsA("BasePart") then
+        -- Chặn lỗi hộp vuông trên trái Flame
+        if category == "Flame" then return end
+
+        local function colorizePart()
+            if not obj or not obj.Parent or obj.Transparency >= 0.9 then return end
+            local parentModel = obj:FindFirstAncestorOfClass("Model")
+            if not (parentModel and parentModel:FindFirstChild("Humanoid")) then
+                if obj:IsA("MeshPart") then
+                    obj.TextureID = ""
+                    obj.Color = mainColor
+                    if isRainbow then obj.Material = Enum.Material.Neon end
+                else
+                    local mesh = obj:FindFirstChildOfClass("SpecialMesh")
+                    if mesh then
+                        obj.Color = mainColor
+                        mesh.TextureId = ""
+                        if isRainbow then
+                            mesh.VertexColor = Vector3.new(mainColor.R, mainColor.G, mainColor.B)
+                        else
+                            mesh.VertexColor = Vector3.new(0.05, 0.05, 0.05)
+                        end
+                    end
+                end
+            end
+        end
+
+        if isRainbow then
+            colorizePart()
+        else
+            task.delay(0.05, colorizePart)
+        end
+    end
+end
+
+-- Vòng lặp cập nhật màu Rainbow liên tục
+RunService.RenderStepped:Connect(function()
+    if not Config.MasterEnabled or not Config.RainbowMode or #ActiveRainbowObjects == 0 then return end
+
+    local speed = math.max(0.5, Config.RainbowSpeed or 4)
+    local hue = (tick() % speed) / speed
+    local rColor = Color3.fromHSV(hue, 1, 1)
+    local rSeq = ColorSequence.new(rColor)
+
+    for i = #ActiveRainbowObjects, 1, -1 do
+        local item = ActiveRainbowObjects[i]
+        if item.Obj and item.Obj.Parent then
+            ApplyEffectColor(item.Obj, item.Category, rColor, rSeq)
+        else
+            table.remove(ActiveRainbowObjects, i)
+        end
+    end
+end)
+
+-- Đổi màu vũ khí cầm trên tay (Midnight Blade / Fox Lamp)
+local function RecolorMyWeapons(character)
+    if not character or not Config.MasterEnabled then return end
+    for _, item in ipairs(character:GetChildren()) do
+        if item:IsA("Tool") then
+            local lowerName = string.lower(item.Name)
+            local isMidnight = Config.Targets.MidnightBlade and string.find(lowerName, "midnight")
+            local isFox = Config.Targets.FoxLamp and (string.find(lowerName, "fox") or string.find(lowerName, "lamp"))
+
+            if isMidnight or isFox then
+                local cat = isMidnight and "MidnightBlade" or "FoxLamp"
+                for _, part in ipairs(item:GetDescendants()) do
+                    if (part:IsA("BasePart") or part:IsA("MeshPart")) and part.Transparency < 0.95 then
+                        part.Color = AmaterasuBlack
+Hãy thận trọng khi sử dụng mã.
+if part:IsA("MeshPart") then part.TextureID = "" end
+if Config.RainbowMode then
+table.insert(ActiveRainbowObjects, {Obj = part, Category = cat})
+end
+elseif part:IsA("ParticleEmitter") or part:IsA("Trail") or part:IsA("Beam") then
+part.Color = AmaterasuGradient
+part.LightEmission = 0.15
+if Config.RainbowMode then
+table.insert(ActiveRainbowObjects, {Obj = part, Category = cat})
+end
+end
+end
+end
+end
+end
+end
+-- ==========================================
+-- 4. THEO DÕI THAO TÁC & LẮNG NGHE HIỆU ỨNG
+-- ==========================================
+local ActionKeys = {
+[Enum.KeyCode.Z] = true, [Enum.KeyCode.X] = true,
+[Enum.KeyCode.C] = true, [Enum.KeyCode.V] = true,
+[Enum.KeyCode.F] = true
+}
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+if gameProcessed then return end
+if ActionKeys[input.KeyCode] or input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+LastActionTime = tick()
+end
+end)
+local function SetupCharacterEvents(char)
+RecolorMyWeapons(char)
+char.ChildAdded:Connect(function(child)
+if child:IsA("Tool") then
+LastActionTime = tick()
+task.wait(0.1)
+RecolorMyWeapons(char)
+end
+end)
+local humanoid = char:WaitForChild("Humanoid", 5)
+if humanoid then
+humanoid.AnimationPlayed:Connect(function()
+LastActionTime = tick()
+end)
+end
+end
+if LocalPlayer.Character then
+SetupCharacterEvents(LocalPlayer.Character)
+end
+LocalPlayer.CharacterAdded:Connect(SetupCharacterEvents)
+Workspace.DescendantAdded:Connect(function(descendant)
+task.wait()
+if not descendant or not descendant.Parent then return end
+local category = GetMatchedCategory(descendant)
+if category and IsMyEffect(descendant) then
+ApplyEffectColor(descendant, category)
+if Config.RainbowMode then
+table.insert(ActiveRainbowObjects, {Obj = descendant, Category = category})
+end
+end
+end)
+-- Tự động tải lại file JSON mỗi 2 giây khi bạn chỉnh sửa bên ngoài
+task.spawn(function()
+while true do
+local delayTime = math.max(1, Config.AutoReloadSeconds or 2)
+task.wait(delayTime)
+Config = LoadConfig()
+end
+end)
+local function SendNotify(title, text, duration)
+pcall(function()
+StarterGui:SetCore("SendNotification", {
+Title = title or "say wallahi bro",
+Text = text or "cake cake cake",
+Duration = duration or 3
+})
+end)
+end
+SendNotify("say wallahi bro", "cake cake cake", 3)
+print("gay++")
