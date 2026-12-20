@@ -58,7 +58,7 @@ local PortalKeywords = {
 }
 
 local FlameKeywords = {
-    -- Flame V1 & V2: Fire Bullets, Burning Blast, Fire Column, Flame Destroyer, Fire Flight, Prominence Burst, Flaming Vortex, Hell's Core, Rocket Flight
+    -- Flame V1 & V2
     "flame", "fire", "bullet", "burning", "column", "collumn", "destroyer", 
     "prominence", "burst", "flaming", "vortex", "hell", "core", "rocket", "flight", "ember"
 }
@@ -66,7 +66,9 @@ local FlameKeywords = {
 local GalaxyKeywords = {
     -- Sanguine Art
     "sanguine", "goreslash", "bloodbane", "drain", "scarlet", "tear", "devourer", "blood", "vampire",
-    -- CDK, Tushita, Gravity Blade, TTK (Đã xóa Yama, Spikey Trident, Shark Anchor, Dragonheart & các từ khóa chung)
+    -- Fox Lamp: Scorching Azure (Z), Infernal Firestorm (X)
+    "fox", "lamp", "scorching", "azure", "firestorm", "kitsune",
+    -- CDK, Tushita, Gravity Blade, TTK
     "cursed", "dual", "katana", "cdk", "revolving", "ravager", "slayer", "goliath",
     "tushita", "heavenly", "celestial",
     "gravity", "grasp", "lunar",
@@ -90,6 +92,11 @@ local function GetEffectType(obj)
         
         for _, kw in ipairs(PortalKeywords) do
             if string.find(lowerName, kw) then return "Portal" end
+        end
+
+        -- Ưu tiên kiểm tra Fox Lamp trước Flame để "Infernal Firestorm" không bị dính từ "fire" của trái Flame
+        if string.find(lowerName, "firestorm") or string.find(lowerName, "fox") or string.find(lowerName, "azure") then
+            return "Galaxy"
         end
 
         for _, kw in ipairs(FlameKeywords) do
