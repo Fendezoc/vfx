@@ -1,0 +1,467 @@
+
+--[[
+========================================================
+                 AETHER ULTRA GRAPHICS
+========================================================
+ LOW GRAPHICS | LOW 3D | POLYGON VFX | SOFT HALO
+ CLIENT SIDE | SINGLE LOCAL SCRIPT | NO FFLAGS
+========================================================
+]]
+
+--// SERVICES
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local Debris = game:GetService("Debris")
+
+local LocalPlayer = Players.LocalPlayer
+
+--======================================================
+-- CONFIGURATION
+--======================================================
+
+local CONFIG = {
+    -- Graphics
+    GraphicsQuality = true,
+
+    -- 3D
+    HideTextures = true,
+    LowMesh = true,
+    DisableShadows = true,
+
+    -- VFX
+    OptimizeParticles = true,
+    OptimizeBeams = true,
+    OptimizeTrails = true,
+    OptimizeLights = true,
+    DisablePostEffects = true,
+
+    ParticleRate = 0.30,
+    ParticleSpeed = 0.60,
+    BeamSegments = 2,
+    TrailLifetime = 0.35,
+
+    LightBrightness = 0.4,
+    LightRange = 14,
+
+    -- Polygon
+    PolygonEnabled = true,
+    PolygonCount = 3,
+    PolygonSize = 0.7,
+    PolygonLifetime = 0.6,
+    PolygonTransparency = 0.45,
+
+    -- Soft halo approximation
+    HaloEnabled = true,
+    HaloTransparency = 0.88,
+    HaloSize = 2.5,
+
+    -- Performance limits
+    MaxPolygons = 45,
+    EffectCooldown = 0.25,
+}
+
+--======================================================
+-- INTERNAL
+--======================================================
+
+local processed = setmetatable({}, {__mode = "k"})
+local activePolygons = 0
+local lastEffect = setmetatable({}, {__mode = "k"})
+
+local effectFolder = Instance.new("Folder")
+effectFolder.Name = "AETHER_ClientVFX"
+effectFolder.Parent = Workspace
+
+local function safe(callback)
+    local success, result = pcall(callback)
+    return success, result
+end
+
+--======================================================
+-- GRAPHICS QUALITY
+--======================================================
+
+if CONFIG.GraphicsQuality then
+    safe(function()
+        local settings =
+            UserSettings():GetService("UserGameSettings")
+
+        settings.SavedQualityLevel =
+            Enum.SavedQualitySetting.QualityLevel1
+    end)
+end
+
+--======================================================
+-- FIND VFX POSITION
+--======================================================
+
+local function GetEffectPart(obj)
+    local current = obj
+
+    for _ = 1, 8 do
+        if not current or current == Workspace then
+            break
+        end
+
+        if current:IsA("BasePart") then
+            return current
+        end
+
+        current = current.Parent
+    end
+
+    return nil
+end
+
+local function IsVFX(obj)
+    return obj:IsA("ParticleEmitter")
+        or obj:IsA("Beam")
+        or obj:IsA("Trail")
+end
+
+--======================================================
+-- POLYGON GENERATOR
+--======================================================
+
+local function CreatePolygon(position, color, scale)
+    if not CONFIG.PolygonEnabled then return end
+    if activePolygons >= CONFIG.MaxPolygons then return end
+
+    activePolygons += 1
+
+    local wedge = Instance.new("WedgePart")
+    wedge.Name = "AETHER_Polygon"
+    wedge.Anchored = true
+
+    wedge.CanCollide = false
+    wedge.CanTouch = false
+    wedge.CanQuery = false
+
+    wedge.CastShadow = false
+    wedge.Material = Enum.Material.Neon
+    wedge.Color = color
+
+    wedge.Transparency = CONFIG.PolygonTransparency
+
+    wedge.Size = Vector3.new(
+        CONFIG.PolygonSize * scale,
+        CONFIG.PolygonSize * 0.5 * scale,
+        CONFIG.PolygonSize * scale
+    )
+
+    wedge.CFrame =
+        CFrame.new(position)
+        * CFrame.Angles(
+            math.random() * math.pi,
+            math.random() * math.pi,
+            math.random() * math.pi
+        )
+
+    wedge.Parent = effectFolder
+
+    local lifetime = CONFIG.PolygonLifetime
+
+    Debris:AddItem(wedge, lifetime)
+
+    task.delay(lifetime + 0.1, function()
+        activePolygons = math.max(0, activePolygons - 1)
+    end)
+end
+
+--======================================================
+-- SOFT HALO
+--======================================================
+
+local function CreateHalo(position, color)
+    if not CONFIG.HaloEnabled then return end
+    if activePolygons >= CONFIG.MaxPolygons then return end
+
+    activePolygons += 1
+
+    local halo = Instance.new("Part")
+    halo.Name = "AETHER_SoftHalo"
+
+    halo.Shape = Enum.PartType.Ball
+    halo.Anchored = true
+
+    halo.CanCollide = false
+    halo.CanTouch = false
+    halo.CanQuery = false
+
+    halo.CastShadow = false
+    halo.Material = Enum.Material.Neon
+    halo.Color = color
+
+    halo.Transparency = CONFIG.HaloTransparency
+    halo.Size = Vector3.one * CONFIG.HaloSize
+    halo.Position = position
+
+    halo.Parent = effectFolder
+
+    local lifetime = CONFIG.PolygonLifetime
+
+    Debris:AddItem(halo, lifetime)
+
+    task.delay(lifetime + 0.1, function()
+        activePolygons = math.max(0, activePolygons - 1)
+    end)
+end
+
+--======================================================
+-- APPLY POLYGON TO VFX
+--======================================================
+
+local function ApplyPolygon(obj)
+    if not IsVFX(obj) then return end
+
+    local part = GetEffectPart(obj)
+    if not part then return end
+
+    if lastEffect[part] then
+        if os.clock() - lastEffect[part] < CONFIG.EffectCooldown then
+            return
+        end
+    end
+
+    lastEffect[part] = os.clock()
+
+    local color = Color3.new(1, 1, 1)
+
+    safe(function()
+        if obj:IsA("ParticleEmitter") then
+            color = obj.Color.Keypoints[1].Value
+        elseif obj:IsA("Beam") or obj:IsA("Trail") then
+            color = obj.Color.Keypoints[1].Value
+        end
+    end)
+
+    for i = 1, CONFIG.PolygonCount do
+        local offset = Vector3.new(
+            math.random(-100, 100) / 100,
+            math.random(-100, 100) / 100,
+            math.random(-100, 100) / 100
+        )
+
+        CreatePolygon(
+            part.Position + offset,
+            color,
+            math.random(60, 120) / 100
+        )
+    end
+
+    CreateHalo(part.Position, color)
+end
+
+--======================================================
+-- OBJECT OPTIMIZATION
+--======================================================
+
+local function Optimize(obj)
+    if not obj or processed[obj] then return end
+    processed[obj] = true
+
+    safe(function()
+
+        -- TEXTURES
+        if CONFIG.HideTextures then
+            if obj:IsA("Decal") or obj:IsA("Texture") then
+                obj.Transparency = 1
+
+            elseif obj:IsA("MeshPart") then
+                obj.TextureID = ""
+
+            elseif obj:IsA("SpecialMesh") then
+                obj.TextureId = ""
+            end
+        end
+
+        -- MESH
+        if CONFIG.LowMesh and obj:IsA("MeshPart") then
+            obj.RenderFidelity = Enum.RenderFidelity.Performance
+        end
+
+        -- PART SHADOWS
+        if CONFIG.DisableShadows and obj:IsA("BasePart") then
+            obj.CastShadow = false
+        end
+
+        -- PARTICLES
+        if CONFIG.OptimizeParticles
+        and obj:IsA("ParticleEmitter") then
+
+            obj.Rate = obj.Rate * CONFIG.ParticleRate
+
+            obj.Speed = NumberRange.new(
+                obj.Speed.Min * CONFIG.ParticleSpeed,
+                obj.Speed.Max * CONFIG.ParticleSpeed
+            )
+
+            obj.LightEmission = 0
+            ApplyPolygon(obj)
+        end
+
+        -- BEAMS
+        if CONFIG.OptimizeBeams and obj:IsA("Beam") then
+            obj.Segments = CONFIG.BeamSegments
+            obj.LightEmission = 0
+            ApplyPolygon(obj)
+        end
+
+        -- TRAILS
+        if CONFIG.OptimizeTrails and obj:IsA("Trail") then
+            obj.Lifetime = math.min(
+                obj.Lifetime,
+                CONFIG.TrailLifetime
+            )
+
+            obj.LightEmission = 0
+            ApplyPolygon(obj)
+        end
+
+        -- LIGHTS
+        if CONFIG.OptimizeLights then
+            if obj:IsA("PointLight")
+            or obj:IsA("SpotLight")
+            or obj:IsA("SurfaceLight") then
+
+                obj.Brightness = math.min(
+                    obj.Brightness,
+                    CONFIG.LightBrightness
+                )
+
+                obj.Range = math.min(
+                    obj.Range,
+                    CONFIG.LightRange
+                )
+
+                obj.Shadows = false
+            end
+        end
+
+        -- POST EFFECTS
+        if CONFIG.DisablePostEffects
+        and obj:IsA("PostEffect") then
+            obj.Enabled = false
+        end
+    end)
+end
+
+--======================================================
+-- INITIAL WORKSPACE
+--======================================================
+
+for _, obj in ipairs(Workspace:GetDescendants()) do
+    Optimize(obj)
+end
+
+--======================================================
+-- NEW OBJECTS
+--======================================================
+
+Workspace.DescendantAdded:Connect(function(obj)
+    task.defer(Optimize, obj)
+end)
+
+--======================================================
+-- LIGHTING
+--======================================================
+
+for _, obj in ipairs(Lighting:GetDescendants()) do
+    Optimize(obj)
+end
+
+Lighting.DescendantAdded:Connect(function(obj)
+    task.defer(Optimize, obj)
+end)
+
+if CONFIG.DisableShadows then
+    safe(function()
+        Lighting.GlobalShadows = false
+    end)
+end
+
+--======================================================
+-- TERRAIN
+--======================================================
+
+safe(function()
+    Workspace.Terrain.WaterWaveSize = 0
+    Workspace.Terrain.WaterWaveSpeed = 0
+    Workspace.Terrain.WaterReflectance = 0
+end)
+
+--======================================================
+-- CHARACTER SUPPORT
+--======================================================
+
+local function SetupCharacter(character)
+    for _, obj in ipairs(character:GetDescendants()) do
+        Optimize(obj)
+    end
+
+    character.DescendantAdded:Connect(function(obj)
+        task.defer(Optimize, obj)
+    end)
+end
+
+for _, player in ipairs(Players:GetPlayers()) do
+    if player.Character then
+        SetupCharacter(player.Character)
+    end
+
+    player.CharacterAdded:Connect(SetupCharacter)
+end
+
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(SetupCharacter)
+end)
+
+--======================================================
+-- CLEANUP
+--======================================================
+
+script.Destroying:Connect(function()
+    if effectFolder then
+        effectFolder:Destroy()
+    end
+end)
+
+print("====================================")
+print("[AETHER] ULTRA LOW GRAPHICS LOADED")
+print("[AETHER] Graphics Quality: 1")
+print("[AETHER] 3D Optimization: ON")
+print("[AETHER] VFX Optimization: ON")
+print("[AETHER] Polygon Effects: ON")
+print("[AETHER] Soft Halo: ON")
+print("[AETHER] View Distance: UNCHANGED")
+print("====================================")
+
+
+--// AETHER FIX LAG NOTIFICATION
+
+local StarterGui = game:GetService("StarterGui")
+
+local function Notify()
+    local data = {
+        Title = "AETHER | FIX LAG",
+        Text = "FIX LAG ACTIVE",
+        Duration = 4,
+        Icon = ""
+    }
+
+    for i = 1, 5 do
+        local success = pcall(function()
+            StarterGui:SetCore("SendNotification", data)
+        end)
+
+        if success then
+            break
+        end
+
+        task.wait(1)
+    end
+end
+
+task.spawn(Notify)
+print("[AETHER] FIX LAG ACTIVE")
