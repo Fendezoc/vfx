@@ -365,14 +365,14 @@ local tbl = {
 
 		tbl2.CreateWindow = function(arg, arg2)
 			local tbl5, name, subtitle, accent, accent2, toggleKey, transparency, flag, genv, n6
-			local kasumiHub, fn15, tbl6, tbl7, fn16, ScreenGui, n7, n8, str, n9
+			local bombHub, fn15, tbl6, tbl7, fn16, ScreenGui, n7, n8, str, n9
 			local n10, Frame, v, v2, Frame2
 
 			do
 				tbl5 = arg2
 
 				tbl5 = tbl5 or {}
-				name = tbl5.Name or "kasumiHub"
+				name = tbl5.Name or "bombHub"
 				subtitle = tbl5.Subtitle or "premium"
 				local violet = tbl2.Themes[tbl5.Theme or "Violet"] or tbl2.Themes.Violet
 				accent = tbl5.Accent or violet[1]
@@ -392,15 +392,15 @@ local tbl = {
 					genv = _G
 				end
 
-				if genv.__kasumiHub then
+				if genv.__bombHub then
 					pcall(function()
-						genv.__kasumiHub:Destroy()
+						genv.__bombHub:Destroy()
 					end)
 				end
 
 				local tbl8 = {}
 
-				kasumiHub = {
+				bombHub = {
 					Tabs = {},
 					Connections = tbl8,
 					Open = false,
@@ -413,14 +413,14 @@ local tbl = {
 					ThemeName = tbl5.Theme or "Violet",
 				}
 
-				genv.__kasumiHub = kasumiHub
+				genv.__bombHub = bombHub
 				local insert = table.insert
 
-				insert(tbl2.Windows, kasumiHub)
+				insert(tbl2.Windows, bombHub)
 
 				fn15 = function(arg3, arg4)
 					local connection = arg3:Connect(arg4)
-					table.insert(kasumiHub.Connections, connection)
+					table.insert(bombHub.Connections, connection)
 					return connection
 				end
 
@@ -462,7 +462,7 @@ local tbl = {
 				})
 
 				fn12(ScreenGui)
-				kasumiHub.Gui = ScreenGui
+				bombHub.Gui = ScreenGui
 				n7 = 629
 				n8 = 359
 				local n13
@@ -473,7 +473,7 @@ local tbl = {
 					n13 = 1.25
 				end
 
-				str = isMobile and "KasumiUi/MobileScale.txt" or "KasumiUi/PCScale.txt"
+				str = isMobile and "BombUi/MobileScale.txt" or "BombUi/PCScale.txt"
 				local v6 = isfile and readfile
 
 				if v6 and isfile(str) then
@@ -923,7 +923,7 @@ local tbl = {
 					Frame3.ClipsDescendants = tbl8.Area ~= "Screen"
 
 					if v11 then
-						if not kasumiHub.EffectsEnabled then
+						if not bombHub.EffectsEnabled then
 							return
 						end
 
@@ -961,27 +961,27 @@ local tbl = {
 			do
 				local function fn19()
 					task.delay(0.25, function()
-						if kasumiHub.Open and kasumiHub.Alive then
+						if bombHub.Open and bombHub.Alive then
 							fn18()
 							return
 						end
 					end)
 				end
 
-				kasumiHub.SetEffect = function(arg3, name2)
+				bombHub.SetEffect = function(arg3, name2)
 					tbl8.Name = name2
-					if kasumiHub.Open then
+					if bombHub.Open then
 						fn18()
 						return
 					end
 				end
 
-				kasumiHub.SetEffectOption = function(arg3, arg4, arg5)
+				bombHub.SetEffectOption = function(arg3, arg4, arg5)
 					tbl8[arg4] = arg5
 					fn19()
 				end
 
-				kasumiHub.SetEffectColor = function(arg3, color)
+				bombHub.SetEffectColor = function(arg3, color)
 					tbl8.Color = color
 					fn19()
 				end
@@ -1451,7 +1451,7 @@ local tbl = {
 					v12.TextColor3 = v34
 					Frame8.BackgroundColor3 = v35
 
-					if str2 == "idle" and kasumiHub.Alive then
+					if str2 == "idle" and bombHub.Alive then
 						fn2(Frame7, 0.24, { Size = UDim2.fromOffset(fn23(), 42) })
 						return
 					end
@@ -1469,7 +1469,7 @@ local tbl = {
 						return
 					end
 
-					if kasumiHub.EffectsEnabled and #tbl10 > 0 then
+					if bombHub.EffectsEnabled and #tbl10 > 0 then
 						tween:Play()
 						return
 					end
@@ -1481,11 +1481,11 @@ local tbl = {
 				local flag3 = false
 
 				local function fn25()
-					while kasumiHub.Alive do
+					while bombHub.Alive do
 						if #tbl10 > 1 then
 							task.wait(2.6)
 
-							if kasumiHub.Alive and #tbl10 > 1 then
+							if bombHub.Alive and #tbl10 > 1 then
 								n12 += 1
 								fn2(v12, 0.15, { TextTransparency = 1 })
 								task.wait(0.16)
@@ -1502,7 +1502,7 @@ local tbl = {
 					flag3 = false
 				end
 
-				kasumiHub.SetStatus = function(arg3, arg4, text)
+				bombHub.SetStatus = function(arg3, arg4, text)
 					for i, v33 in ipairs(tbl10) do
 						if v33.key ~= arg4 then
 							continue
@@ -1534,8 +1534,8 @@ local tbl = {
 					end
 				end
 
-				kasumiHub.ClearStatus = function(arg3, arg4)
-					kasumiHub:SetStatus(arg4, nil)
+				bombHub.ClearStatus = function(arg3, arg4)
+					bombHub:SetStatus(arg4, nil)
 				end
 
 				fn22(tbl17, 1, 0)
@@ -1607,7 +1607,7 @@ local tbl = {
 					str2 = "note"
 					task.wait(0.1)
 
-					if kasumiHub.Alive then
+					if bombHub.Alive then
 						Frame9.BackgroundColor3 = tbl18[type_]
 						local v38 = ImageLabel
 
@@ -1650,7 +1650,7 @@ local tbl = {
 					fn22(tbl17, 1, 0.12)
 					task.wait(0.13)
 
-					if kasumiHub.Alive then
+					if bombHub.Alive then
 						str2 = "idle"
 						Frame7.Visible = false
 						return
@@ -1664,16 +1664,16 @@ local tbl = {
 					flag2 = true
 
 					task.spawn(function()
-						while kasumiHub.Alive do
+						while bombHub.Alive do
 							while #tbl11 > 0 do
-								if kasumiHub.Alive then
+								if bombHub.Alive then
 									fn27(table.remove(tbl11, 1))
 									continue
 								end
 								break
 							end
 
-							if kasumiHub.Alive then
+							if bombHub.Alive then
 								fn28()
 								if #tbl11 ~= 0 then
 									continue
@@ -1687,7 +1687,7 @@ local tbl = {
 					end)
 				end
 
-				kasumiHub.Notify = function(arg3, arg4)
+				bombHub.Notify = function(arg3, arg4)
 					local tbl18 = arg4 or {}
 					local tbl19 = {}
 					tbl19.Title = tostring(tbl18.Title or "Notice")
@@ -1771,12 +1771,12 @@ local tbl = {
 					v18 = arg3
 					flag3 = false
 					position = TextButton.Position
-					if kasumiHub.Busy then
+					if bombHub.Busy then
 						return
 					end
 					fn2(TextButton, 0.1, { Size = UDim2.fromOffset(n10 - 4, n10 - 4) })
 				end, function(arg3)
-					if kasumiHub.Busy then
+					if bombHub.Busy then
 						return
 					end
 					local n14 = arg3 - v18
@@ -1797,7 +1797,7 @@ local tbl = {
 						return
 					end
 				end, function(arg3, arg4)
-					if kasumiHub.Busy then
+					if bombHub.Busy then
 						return
 					end
 					fn2(TextButton, 0.18, { Size = UDim2.fromOffset(44, 44) })
@@ -1809,20 +1809,20 @@ local tbl = {
 					if arg4 then
 						return
 					end
-					fn19(not kasumiHub.Open)
+					fn19(not bombHub.Open)
 				end)
 
 				fn19 = function(open)
-					if open ~= kasumiHub.Open then
-						if kasumiHub.Busy then
+					if open ~= bombHub.Open then
+						if bombHub.Busy then
 							return
 						end
 
-						if not kasumiHub.Alive then
+						if not bombHub.Alive then
 							return
 						end
 
-						kasumiHub.Open = open
+						bombHub.Open = open
 						Frame.Visible = open
 						TextButton.Visible = true
 						local v19 = TextButton
@@ -1842,17 +1842,17 @@ local tbl = {
 					end
 				end
 
-				kasumiHub.Toggle = function()
-					fn19(not kasumiHub.Open)
+				bombHub.Toggle = function()
+					fn19(not bombHub.Open)
 				end
 
 				local function setVisible(arg3, arg4)
 					fn19(arg4)
 				end
 
-				kasumiHub.SetVisible = setVisible
+				bombHub.SetVisible = setVisible
 
-				kasumiHub.SetToggleKey = function(arg3, arg4)
+				bombHub.SetToggleKey = function(arg3, arg4)
 					toggleKey = arg4
 					if isMobile then
 						return
@@ -1860,22 +1860,22 @@ local tbl = {
 					v10.Text = arg4.Name .. " to toggle"
 				end
 
-				kasumiHub.SetOpacity = function(arg3, backgroundTransparency)
+				bombHub.SetOpacity = function(arg3, backgroundTransparency)
 					transparency = backgroundTransparency
 
-					if kasumiHub.Open and not kasumiHub.Busy then
+					if bombHub.Open and not bombHub.Busy then
 						Frame.BackgroundTransparency = backgroundTransparency
 						return
 					end
 				end
 
-				kasumiHub.SetBorderAnimation = function() end
+				bombHub.SetBorderAnimation = function() end
 
-				kasumiHub.SetEffectsEnabled = function(arg3, arg4, arg5)
+				bombHub.SetEffectsEnabled = function(arg3, arg4, arg5)
 					local effectsEnabled = arg4 == true
-					kasumiHub.EffectsEnabled = effectsEnabled
+					bombHub.EffectsEnabled = effectsEnabled
 
-					if kasumiHub.Open then
+					if bombHub.Open then
 						fn18()
 					else
 						fn17()
@@ -1885,8 +1885,8 @@ local tbl = {
 					if arg5 then
 						return
 					end
-					local v21 = kasumiHub
-					local notify = kasumiHub.Notify
+					local v21 = bombHub
+					local notify = bombHub.Notify
 					local tbl13 = { Title = "Effects" }
 					local content
 
@@ -1918,7 +1918,7 @@ local tbl = {
 					notify(v21, tbl13)
 				end
 
-				kasumiHub.SetAccent = function(arg3, arg4, arg5)
+				bombHub.SetAccent = function(arg3, arg4, arg5)
 					accent = arg4
 					accent2 = arg5
 					local v21, v22, v23 = ipairs(tbl6)
@@ -1965,56 +1965,56 @@ local tbl = {
 						break
 					end
 
-					if kasumiHub.Current then
-						kasumiHub.Current.IconLabel.ImageColor3 = accent
+					if bombHub.Current then
+						bombHub.Current.IconLabel.ImageColor3 = accent
 					end
 
 					fn20()
 				end
 
-				kasumiHub.SetTheme = function(arg3, themeName)
+				bombHub.SetTheme = function(arg3, themeName)
 					local v21 = tbl2.Themes[themeName]
 
 					if v21 then
-						kasumiHub.ThemeName = themeName
-						kasumiHub:SetAccent(v21[1], v21[2])
+						bombHub.ThemeName = themeName
+						bombHub:SetAccent(v21[1], v21[2])
 						return
 					end
 				end
 
 				local function destroy()
-					local alive = kasumiHub.Alive
+					local alive = bombHub.Alive
 
 					if alive then
-						kasumiHub.Alive = false
+						bombHub.Alive = false
 
 						if connection then
 							connection:Disconnect()
 						end
 
-						table.remove(tbl2.Windows, table.find(tbl2.Windows, kasumiHub))
-						for _, v26 in ipairs(kasumiHub.Connections) do
+						table.remove(tbl2.Windows, table.find(tbl2.Windows, bombHub))
+						for _, v26 in ipairs(bombHub.Connections) do
 							v26:Disconnect()
 						end
 
 						fn17()
 						ScreenGui:Destroy()
-						if genv.__kasumiHub ~= kasumiHub then
+						if genv.__bombHub ~= bombHub then
 							return
 						end
-						genv.__kasumiHub = nil
+						genv.__bombHub = nil
 						return
 					end
 				end
 
-				kasumiHub.Destroy = destroy
+				bombHub.Destroy = destroy
 
 				v6.MouseButton1Click:Connect(function()
 					fn19(false)
 				end)
 
 				fn15(UserInputService.InputBegan, function(arg3, arg4)
-					if kasumiHub.Listening then
+					if bombHub.Listening then
 						return
 					end
 
@@ -2029,7 +2029,7 @@ local tbl = {
 					if arg3.KeyCode ~= toggleKey then
 						return
 					end
-					fn19(not kasumiHub.Open)
+					fn19(not bombHub.Open)
 				end)
 
 				local v23 = nil
@@ -2076,7 +2076,7 @@ local tbl = {
 				end
 
 				local function fn26(arg3)
-					if kasumiHub.Open then
+					if bombHub.Open then
 						local n17 = arg3 - v26
 						local n18 = math.min(
 							math.max(1, ScreenGui.AbsoluteSize.X - Frame.AbsolutePosition.X - 6) / n7,
@@ -2100,7 +2100,7 @@ local tbl = {
 						return
 					end
 
-					if kasumiHub.Alive then
+					if bombHub.Alive then
 						if UIScale.Scale == scale then
 							return
 						end
@@ -2119,15 +2119,15 @@ local tbl = {
 
 						if v27 then
 							local ok, result = pcall(function()
-								if isfolder and makefolder and not isfolder("KasumiUi") then
-									makefolder("KasumiUi")
+								if isfolder and makefolder and not isfolder("BombUi") then
+									makefolder("BombUi")
 								end
 
 								writefile(str, tostring(n9))
 							end)
 
 							if not ok then
-								warn("[Kasumi UI] Save scale failed", result)
+								warn("[Bomb UI] Save scale failed", result)
 								return
 							end
 						end
@@ -2379,7 +2379,7 @@ local tbl = {
 						local v17 = arg6
 						local v18 = fn24(0)
 						v18.AutomaticSize = Enum.AutomaticSize.Y
-						v18:SetAttribute("KasumiParagraphText", v17.Text or "")
+						v18:SetAttribute("BombParagraphText", v17.Text or "")
 						fn6(v18, 12, 8, 12, 8)
 
 						fn3(
@@ -2426,7 +2426,7 @@ local tbl = {
 						local tbl14 = { Instance = v18 }
 
 						local function set(arg7, text2)
-							if kasumiHub.Alive then
+							if bombHub.Alive then
 								if v21.Text == text2 then
 									return
 								end
@@ -2926,7 +2926,7 @@ local tbl = {
 
 							fn2(Frame13, 0.14, { Size = UDim2.new(0, 12, 0, 12) })
 
-							if kasumiHub.Alive and v18.Flag then
+							if bombHub.Alive and v18.Flag then
 								if tbl2.Flags[v18.Flag] == n19 then
 									return
 								end
@@ -3514,7 +3514,7 @@ local tbl = {
 
 						local function fn31()
 							flag3 = true
-							kasumiHub.Listening = true
+							bombHub.Listening = true
 							TextButton2.Text = "..."
 							local tbl13 = { TextColor3 = accent }
 
@@ -3535,7 +3535,7 @@ local tbl = {
 								local delay = task.delay
 
 								local function fn33()
-									kasumiHub.Listening = false
+									bombHub.Listening = false
 								end
 
 								delay(0.1, fn33)
@@ -3855,9 +3855,9 @@ local tbl = {
 					fn2(iconLabel, 0.16, tbl14)
 				end
 
-				kasumiHub.AddTab = function(arg3, arg4)
+				bombHub.AddTab = function(arg3, arg4)
 					local v16 = fn14(arg4)
-					local n15 = #kasumiHub.Tabs + 1
+					local n15 = #bombHub.Tabs + 1
 					local tbl12 = { Index = n15 }
 
 					local TextButton2 = fn3("TextButton", {
@@ -3953,7 +3953,7 @@ local tbl = {
 						local connect = mouseEnter.Connect
 
 						local function fn24()
-							if kasumiHub.Current ~= tbl12 then
+							if bombHub.Current ~= tbl12 then
 								fn2(TextButton2, 0.14, { BackgroundTransparency = 0.6 })
 								fn2(v18, 0.14, { TextColor3 = tbl.Text })
 								return
@@ -3966,7 +3966,7 @@ local tbl = {
 						local connect2 = mouseLeave.Connect
 
 						local function fn25()
-							if kasumiHub.Current ~= tbl12 then
+							if bombHub.Current ~= tbl12 then
 								fn2(TextButton2, 0.16, { BackgroundTransparency = 1 })
 								fn2(v18, 0.16, { TextColor3 = tbl.SubText })
 								return
@@ -4003,32 +4003,32 @@ local tbl = {
 							and not flag3
 							and (ScrollingFrame.CanvasPosition - canvasPosition).Magnitude <= 8
 						then
-							kasumiHub:SelectTab(tbl12)
+							bombHub:SelectTab(tbl12)
 							return
 						end
 					end
 
 					fn11(TextButton2, fn24, fn25, fn26)
-					table.insert(kasumiHub.Tabs, tbl12)
-					ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 16 + #kasumiHub.Tabs * 36)
+					table.insert(bombHub.Tabs, tbl12)
+					ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 16 + #bombHub.Tabs * 36)
 					if n15 ~= 1 then
 						return tbl12
 					end
-					kasumiHub:SelectTab(tbl12)
+					bombHub:SelectTab(tbl12)
 					return tbl12
 				end
 
-				kasumiHub.SelectTab = function(arg3, current)
-					if kasumiHub.Current == current then
+				bombHub.SelectTab = function(arg3, current)
+					if bombHub.Current == current then
 						return
 					end
 
-					if kasumiHub.Current then
-						kasumiHub.Current.Page.Visible = false
-						fn23(kasumiHub.Current, false)
+					if bombHub.Current then
+						bombHub.Current.Page.Visible = false
+						fn23(bombHub.Current, false)
 					end
 
-					kasumiHub.Current = current
+					bombHub.Current = current
 					current.Page.Visible = true
 					fn23(current, true)
 					Frame5.Position = UDim2.new(0, 8, 0, 8 + (current.Index - 1) * 36 + 9)
@@ -4184,7 +4184,7 @@ local tbl = {
 										local entry = tbl13.Entry
 
 										if entry.Frame.Parent then
-											local v25, v26, v27 = ipairs(kasumiHub.Tabs)
+											local v25, v26, v27 = ipairs(bombHub.Tabs)
 											local v28 = __geniter(v25, v26, v27)
 											local v29 = table.pack(v28())
 
@@ -4207,7 +4207,7 @@ local tbl = {
 													if v30.Page ~= entry.Page then
 														continue
 													end
-													kasumiHub:SelectTab(v30)
+													bombHub:SelectTab(v30)
 													TextBox.Text = ""
 													TextBox:ReleaseFocus()
 													page = entry.Page
@@ -4231,7 +4231,7 @@ local tbl = {
 												return
 											end
 
-											kasumiHub:SelectTab(v30)
+											bombHub:SelectTab(v30)
 											TextBox.Text = ""
 											TextBox:ReleaseFocus()
 											page = entry.Page
@@ -4367,7 +4367,7 @@ local tbl = {
 															local entry = tbl13.Entry
 
 															if entry.Frame.Parent then
-																local v26, v27, v28 = ipairs(kasumiHub.Tabs)
+																local v26, v27, v28 = ipairs(bombHub.Tabs)
 																local v29 = __geniter(v26, v27, v28)
 																local v30 = table.pack(v29())
 
@@ -4390,7 +4390,7 @@ local tbl = {
 																		if v31.Page ~= entry.Page then
 																			continue
 																		end
-																		kasumiHub:SelectTab(v31)
+																		bombHub:SelectTab(v31)
 																		TextBox.Text = ""
 																		TextBox:ReleaseFocus()
 																		page = entry.Page
@@ -4415,7 +4415,7 @@ local tbl = {
 																	return
 																end
 
-																kasumiHub:SelectTab(v31)
+																bombHub:SelectTab(v31)
 																TextBox.Text = ""
 																TextBox:ReleaseFocus()
 																page = entry.Page
@@ -4782,7 +4782,7 @@ local tbl = {
 											local entry = tbl13.Entry
 
 											if entry.Frame.Parent then
-												local v25, v26, v27 = ipairs(kasumiHub.Tabs)
+												local v25, v26, v27 = ipairs(bombHub.Tabs)
 												local v28 = __geniter(v25, v26, v27)
 												local v29 = table.pack(v28())
 
@@ -4805,7 +4805,7 @@ local tbl = {
 														if v30.Page ~= entry.Page then
 															continue
 														end
-														kasumiHub:SelectTab(v30)
+														bombHub:SelectTab(v30)
 														TextBox.Text = ""
 														TextBox:ReleaseFocus()
 														page = entry.Page
@@ -4830,7 +4830,7 @@ local tbl = {
 													return
 												end
 
-												kasumiHub:SelectTab(v30)
+												bombHub:SelectTab(v30)
 												TextBox.Text = ""
 												TextBox:ReleaseFocus()
 												page = entry.Page
@@ -4969,7 +4969,7 @@ local tbl = {
 																local entry = tbl13.Entry
 
 																if entry.Frame.Parent then
-																	local v26, v27, v28 = ipairs(kasumiHub.Tabs)
+																	local v26, v27, v28 = ipairs(bombHub.Tabs)
 																	local v29 = __geniter(v26, v27, v28)
 																	local v30 = table.pack(v29())
 
@@ -4992,7 +4992,7 @@ local tbl = {
 																			if v31.Page ~= entry.Page then
 																				continue
 																			end
-																			kasumiHub:SelectTab(v31)
+																			bombHub:SelectTab(v31)
 																			TextBox.Text = ""
 																			TextBox:ReleaseFocus()
 																			page = entry.Page
@@ -5017,7 +5017,7 @@ local tbl = {
 																		return
 																	end
 
-																	kasumiHub:SelectTab(v31)
+																	bombHub:SelectTab(v31)
 																	TextBox.Text = ""
 																	TextBox:ReleaseFocus()
 																	page = entry.Page
@@ -5401,20 +5401,20 @@ local tbl = {
 				end)
 			end
 
-			kasumiHub.AddSettingsTab = function(arg3, arg4)
+			bombHub.AddSettingsTab = function(arg3, arg4)
 				local v16 = arg4
 				local v17 = fn14(v16)
 				local name2 = v17.Name or "Settings"
-				local v18 = kasumiHub:AddTab({ Name = name2, Icon = v17.Icon or "≡" })
-				kasumiHub.EffectsHint = name2 .. " > Effects"
+				local v18 = bombHub:AddTab({ Name = name2, Icon = v17.Icon or "≡" })
+				bombHub.EffectsHint = name2 .. " > Effects"
 				local Interface = v18:Section("Interface")
 
 				Interface:Dropdown({
 					Name = "Theme",
 					Options = tbl2.ThemeNames,
-					Default = kasumiHub.ThemeName,
+					Default = bombHub.ThemeName,
 					Callback = function(arg5)
-						kasumiHub:SetTheme(arg5)
+						bombHub:SetTheme(arg5)
 					end,
 				})
 
@@ -5425,7 +5425,7 @@ local tbl = {
 					Default = math.floor(transparency * 100 + 0.5),
 					Suffix = "%",
 					Callback = function(arg5)
-						kasumiHub:SetOpacity(arg5 / 100)
+						bombHub:SetOpacity(arg5 / 100)
 					end,
 				})
 
@@ -5433,8 +5433,8 @@ local tbl = {
 					Name = "Toggle Menu Key",
 					Default = toggleKey,
 					Changed = function(arg5)
-						kasumiHub:SetToggleKey(arg5)
-						kasumiHub:Notify({
+						bombHub:SetToggleKey(arg5)
+						bombHub:Notify({
 							Title = "Keybind",
 							Content = "Menu key is now " .. arg5.Name,
 							Duration = 2.5,
@@ -5455,16 +5455,16 @@ local tbl = {
 				end
 
 				tbl12.Desc = desc
-				tbl12.Default = kasumiHub.EffectsEnabled
+				tbl12.Default = bombHub.EffectsEnabled
 
 				tbl12.Callback = function(arg5)
-					kasumiHub:SetEffectsEnabled(arg5)
+					bombHub:SetEffectsEnabled(arg5)
 				end
 
 				toggle(v19, tbl12)
 
 				local function fn22(arg5)
-					kasumiHub:SetEffect(arg5)
+					bombHub:SetEffect(arg5)
 				end
 
 				Effects:Dropdown({ Name = "Effect", Options = tbl2.EffectNames, Default = tbl8.Name, Callback = fn22 })
@@ -5474,12 +5474,12 @@ local tbl = {
 					Options = { "Window", "Screen" },
 					Default = tbl8.Area,
 					Callback = function(arg5)
-						kasumiHub:SetEffectOption("Area", arg5)
+						bombHub:SetEffectOption("Area", arg5)
 					end,
 				})
 
 				local function fn23(arg5)
-					kasumiHub:SetEffectOption("Amount", arg5)
+					bombHub:SetEffectOption("Amount", arg5)
 				end
 
 				Effects:Slider({ Name = "Amount", Min = 5, Max = 80, Default = tbl8.Amount, Callback = fn23 })
@@ -5492,7 +5492,7 @@ local tbl = {
 					Increment = 0.1,
 					Suffix = "x",
 					Callback = function(arg5)
-						kasumiHub:SetEffectOption("Speed", arg5)
+						bombHub:SetEffectOption("Speed", arg5)
 					end,
 				})
 
@@ -5500,15 +5500,15 @@ local tbl = {
 				local tbl13 = { Name = "Particle Color", Default = Color3.new(1, 1, 1) }
 
 				local function callback(arg5)
-					kasumiHub:SetEffectColor(arg5)
+					bombHub:SetEffectColor(arg5)
 				end
 
 				tbl13.Callback = callback
 				colorPicker(Effects, tbl13)
 
 				local function fn24()
-					kasumiHub:SetEffectColor(nil)
-					kasumiHub:Notify({
+					bombHub:SetEffectColor(nil)
+					bombHub:Notify({
 						Title = "Effects",
 						Content = "Color reset to the effect default",
 						Duration = 2.5,
@@ -5518,7 +5518,7 @@ local tbl = {
 				Effects:Button({ Name = "Reset Particle Color", Callback = fn24 })
 
 				local function fn25()
-					kasumiHub:Destroy()
+					bombHub:Destroy()
 				end
 
 				v18:Section("Menu")
@@ -5526,7 +5526,7 @@ local tbl = {
 				return v18
 			end
 
-			kasumiHub.Busy = false
+			bombHub.Busy = false
 			TextButton.Position = buttonPosition
 			TextButton.Size = UDim2.new(0, 44, 0, 44)
 			TextButton.Visible = true
@@ -5536,20 +5536,20 @@ local tbl = {
 			end
 
 			if not isMobile then
-				return kasumiHub
+				return bombHub
 			end
 
 			if tbl5.Effects == nil then
-				kasumiHub:Notify({
+				bombHub:Notify({
 					Title = "Performance mode",
 					Content = "Effects are off on mobile to stop lag. Turn them on in "
-						.. (kasumiHub.EffectsHint or "your settings"),
+						.. (bombHub.EffectsHint or "your settings"),
 					Type = "Warn",
 					Duration = 6,
 				})
 			end
 
-			return kasumiHub
+			return bombHub
 		end
 
 		return tbl2
@@ -12107,14 +12107,14 @@ local tbl = {
 
 local str = string.format(
 	[[local f = %q
-getgenv().KasumiFromQueue = true
+getgenv().BombFromQueue = true
 if type(isfile) == "function" and type(readfile) == "function" and isfile(f) then
 	local fn, err = loadstring(readfile(f))
-	if fn then fn() else warn("[KasumiHub] File da luu bi loi: " .. tostring(err)) end
+	if fn then fn() else warn("[BombHub] File da luu bi loi: " .. tostring(err)) end
 else
-	warn("[KasumiHub] Khong tu chay lai: chua luu " .. f .. " vao thu muc workspace cua executor.")
+	warn("[BombHub] Khong tu chay lai: chua luu " .. f .. " vao thu muc workspace cua executor.")
 end]],
-	"kasumi_hub.lua"
+	"bomb_hub.lua"
 )
 
 local function fn(arg)
@@ -12149,7 +12149,7 @@ local function fn2(arg)
 		return {}
 	end
 
-	local json = fn3("kasumi_hop_data/lair_hop.json")
+	local json = fn3("bomb_hop_data/lair_hop.json")
 	if type(json.at) ~= "number" then
 		return 15330280, true
 	end
@@ -12161,17 +12161,17 @@ local function fn2(arg)
 
 	local jobId = game.JobId
 
-	if getgenv().KasumiLairScan == jobId then
+	if getgenv().BombLairScan == jobId then
 		return 15330280, false
 	end
 
 	local jobId2 = game.JobId
-	getgenv().KasumiLairScan = jobId2
+	getgenv().BombLairScan = jobId2
 
 	if json.stop then
 		local jobId3 = game.JobId
-		getgenv().KasumiLairStop = jobId3
-		pcall(delfile, "kasumi_hop_data/lair_hop.json")
+		getgenv().BombLairStop = jobId3
+		pcall(delfile, "bomb_hop_data/lair_hop.json")
 		return 15330280, true
 	end
 
@@ -12183,7 +12183,7 @@ local function fn2(arg)
 		if queueOnTeleport then
 			v4 = getgenv
 
-			if v4().KasumiFromQueue then
+			if v4().BombFromQueue then
 				pcall(queueOnTeleport, str)
 			end
 		end
@@ -12193,7 +12193,7 @@ local function fn2(arg)
 		if queueOnTeleport then
 			v4 = getgenv
 
-			if v4().KasumiFromQueue then
+			if v4().BombFromQueue then
 				pcall(queueOnTeleport, str)
 			end
 		else
@@ -12202,7 +12202,7 @@ local function fn2(arg)
 			if queueOnTeleport then
 				v4 = getgenv
 
-				if v4().KasumiFromQueue then
+				if v4().BombFromQueue then
 					pcall(queueOnTeleport, str)
 				end
 			end
@@ -12212,7 +12212,7 @@ local function fn2(arg)
 	local n4 = (tonumber(json.count) or 0) + 1
 	local screenGui = Instance.new("ScreenGui")
 	local flag = false
-	screenGui.Name = "KasumiLairScan"
+	screenGui.Name = "BombLairScan"
 	screenGui.ResetOnSpawn = false
 	screenGui.DisplayOrder = 1000
 	local textButton = Instance.new("TextButton")
@@ -12230,7 +12230,7 @@ local function fn2(arg)
 		textButton.Text = "Đang dừng..."
 
 		pcall(function()
-			writefile("kasumi_hop_data/lair_hop.json", HttpService:JSONEncode({ at = os.time(), stop = true }))
+			writefile("bomb_hop_data/lair_hop.json", HttpService:JSONEncode({ at = os.time(), stop = true }))
 		end)
 	end)
 
@@ -12343,7 +12343,7 @@ local function fn2(arg)
 				v6[result2] = nil
 			end
 
-			json2 = fn3("kasumi_hop_data/visited.json")
+			json2 = fn3("bomb_hop_data/visited.json")
 			json2[game.JobId] = os.time()
 		end
 
@@ -12457,7 +12457,7 @@ local function fn2(arg)
 
 	local function fn7(arg2, arg3)
 		if not flag then
-			pcall(delfile, "kasumi_hop_data/lair_hop.json")
+			pcall(delfile, "bomb_hop_data/lair_hop.json")
 		end
 
 		v8:Disconnect()
@@ -12522,12 +12522,12 @@ local function fn2(arg)
 				json2[v9] = os.time()
 
 				local function fn10()
-					if not isfolder("kasumi_hop_data") then
-						makefolder("kasumi_hop_data")
+					if not isfolder("bomb_hop_data") then
+						makefolder("bomb_hop_data")
 					end
 
-					writefile("kasumi_hop_data/visited.json", HttpService:JSONEncode(json2))
-					writefile("kasumi_hop_data/lair_hop.json", HttpService:JSONEncode({ at = os.time(), count = n4 }))
+					writefile("bomb_hop_data/visited.json", HttpService:JSONEncode(json2))
+					writefile("bomb_hop_data/lair_hop.json", HttpService:JSONEncode({ at = os.time(), count = n4 }))
 				end
 
 				pcall(fn10)
@@ -12570,7 +12570,7 @@ local function fn2(arg)
 
 	if flag then
 		local jobId3 = game.JobId
-		getgenv().KasumiLairStop = jobId3
+		getgenv().BombLairStop = jobId3
 	end
 
 	return 15330280, (fn7(true, 454769245))
@@ -12661,7 +12661,7 @@ local function fn3(arg)
 
 				t1113 = {}
 				local jobId = game.JobId
-				getgenv().KasumiHubRunning = jobId
+				getgenv().BombHubRunning = jobId
 
 				repeat
 					wait()
@@ -12674,7 +12674,7 @@ local function fn3(arg)
 				t1113.LocalPlayer = game:GetService("Players").LocalPlayer
 				local str3 = t1113.LocalPlayer.Name .. ".json"
 
-				t1113.v5 = "KasumiHub/save2/" .. str3
+				t1113.v5 = "BombHub/save2/" .. str3
 				local selectedTeam = nil
 
 				if isfile then
@@ -12979,51 +12979,51 @@ local function fn3(arg)
 				GetInventory = function(arg2)
 					local v20 = arg2
 					local genv = getgenv()
-					local kasumiInventoryCache = genv.KasumiInventoryCache
+					local bombInventoryCache = genv.BombInventoryCache
 
 					if
 						not v20
-						and type(kasumiInventoryCache) == "table"
-						and type(kasumiInventoryCache.Items) == "table"
-						and type(kasumiInventoryCache.ByName) == "table"
-						and type(kasumiInventoryCache.ByType) == "table"
+						and type(bombInventoryCache) == "table"
+						and type(bombInventoryCache.Items) == "table"
+						and type(bombInventoryCache.ByName) == "table"
+						and type(bombInventoryCache.ByType) == "table"
 					then
 						if
-							type(kasumiInventoryCache.Materials) == "table"
-							and tick() - (kasumiInventoryCache.Time or 0) < 3
+							type(bombInventoryCache.Materials) == "table"
+							and tick() - (bombInventoryCache.Time or 0) < 3
 						then
-							return kasumiInventoryCache.Items
+							return bombInventoryCache.Items
 						end
 					end
 
 					local v21 = pcall
 
 					local function fn15()
-						local kasumiInventoryModules = genv.KasumiInventoryModules
+						local bombInventoryModules = genv.BombInventoryModules
 
-						if type(kasumiInventoryModules) ~= "table" then
+						if type(bombInventoryModules) ~= "table" then
 							local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-							kasumiInventoryModules = {
+							bombInventoryModules = {
 								Service = require(ReplicatedStorage.ItemReplicationService),
 								Config = require(ReplicatedStorage.ItemConfig),
 								Keys = require(ReplicatedStorage.ItemReplicationService.KEYS),
 							}
 
-							genv.KasumiInventoryModules = kasumiInventoryModules
+							genv.BombInventoryModules = bombInventoryModules
 						end
 
-						local service = kasumiInventoryModules.Service
-						local config = kasumiInventoryModules.Config
-						local keys = kasumiInventoryModules.Keys
+						local service = bombInventoryModules.Service
+						local config = bombInventoryModules.Config
+						local keys = bombInventoryModules.Keys
 						local items = service:GetItems(keys.IS_OWNED)
 						local tbl5 = {}
 						local tbl6 = {}
 						local tbl7 = {}
 						local tbl8 = {}
-						local kasumiItemMetaCache2 = genv.KasumiItemMetaCache or {}
+						local bombItemMetaCache2 = genv.BombItemMetaCache or {}
 
-						genv.KasumiItemMetaCache = kasumiItemMetaCache2
+						genv.BombItemMetaCache = bombItemMetaCache2
 
 						local function fn16(arg3, arg4, arg5)
 							if not arg4 then
@@ -13053,7 +13053,7 @@ local function fn3(arg)
 
 						for _, v28 in v22(tbl9) do
 							if v28.Value then
-								local v29 = kasumiItemMetaCache2[v28.ItemId]
+								local v29 = bombItemMetaCache2[v28.ItemId]
 								local n13, n14, v30, v31, v32, v33, v34, tbl10, tbl11, name, n15
 
 								if not v29 then
@@ -13103,20 +13103,20 @@ local function fn3(arg)
 												price = nil
 												tbl12.Price = price
 												v29 = tbl12
-												kasumiItemMetaCache2[v28.ItemId] = v29
+												bombItemMetaCache2[v28.ItemId] = v29
 												return
 											end
 										else
 											price = nil
 											tbl12.Price = price
 											v29 = tbl12
-											kasumiItemMetaCache2[v28.ItemId] = v29
+											bombItemMetaCache2[v28.ItemId] = v29
 											return
 										end
 
 										tbl12.Price = price
 										v29 = tbl12
-										kasumiItemMetaCache2[v28.ItemId] = v29
+										bombItemMetaCache2[v28.ItemId] = v29
 									end
 
 									v35(fn17)
@@ -13222,12 +13222,12 @@ local function fn3(arg)
 					local v22, v23 = v21(fn15)
 
 					if v22 and type(v23) == "table" then
-						genv.KasumiInventoryCache = v23
+						genv.BombInventoryCache = v23
 						return v23.Items
 					end
 
-					if type(kasumiInventoryCache) == "table" and type(kasumiInventoryCache.Items) == "table" then
-						local items = kasumiInventoryCache.Items
+					if type(bombInventoryCache) == "table" and type(bombInventoryCache.Items) == "table" then
+						local items = bombInventoryCache.Items
 						if items then
 							return items
 						end
@@ -14156,7 +14156,7 @@ local function fn3(arg)
 
 				t1113.PostServer = function(arg2)
 
-					-- RealKid API is queried with GET; Kasumi's /report route is not used.
+					-- RealKid API is queried with GET; the legacy /report route is not used.
 					return true
 				end
 
@@ -14318,8 +14318,8 @@ local function fn3(arg)
 						v38 = pcall
 
 						fn17 = function()
-							if not isfolder("kasumi_hop_data") then
-								makefolder("kasumi_hop_data")
+							if not isfolder("bomb_hop_data") then
+								makefolder("bomb_hop_data")
 							end
 
 							writefile(v25, HttpService2:JSONEncode(tbl6))
@@ -14332,8 +14332,8 @@ local function fn3(arg)
 					v38 = pcall
 
 					fn17 = function()
-						if not isfolder("kasumi_hop_data") then
-							makefolder("kasumi_hop_data")
+						if not isfolder("bomb_hop_data") then
+							makefolder("bomb_hop_data")
 						end
 
 						writefile(v25, HttpService2:JSONEncode(tbl6))
@@ -14517,18 +14517,18 @@ local function fn3(arg)
 								continue
 							end
 
-							if not getgenv().KasumiMenuHopOpening then
+							if not getgenv().BombMenuHopOpening then
 								state = 2
 								continue
 							end
 
-							if not (tick() - getgenv().KasumiMenuHopOpening < 5) then
+							if not (tick() - getgenv().BombMenuHopOpening < 5) then
 								state = 2
 							else
 								return
 							end
 						elseif state == 2 then
-							getgenv().KasumiMenuHopOpening = tick()
+							getgenv().BombMenuHopOpening = tick()
 							state = 3
 						elseif state == 3 then
 							HttpService2 = game:GetService("HttpService")
@@ -16232,7 +16232,7 @@ local function fn3(arg)
 								local v49 = getrawmetatable(game)
 								local namecall = v49.__namecall
 								setreadonly(v49, false)
-								v49.__namecall = getgenv().KasumiOriginalNamecall
+								v49.__namecall = getgenv().BombOriginalNamecall
 								local ok
 
 								ok, result = pcall(function()
@@ -16253,18 +16253,18 @@ local function fn3(arg)
 									continue
 								end
 
-								if isfolder("kasumi_hop_data") then
+								if isfolder("bomb_hop_data") then
 									state = 7
 									continue
 								end
-								makefolder("kasumi_hop_data")
+								makefolder("bomb_hop_data")
 								state = 7
 							end
 						else
 							local v47
 
 							if state == 7 then
-								local str3 = "kasumi_hop_data" .. "\\" .. game:GetService("Players").LocalPlayer.Name
+								local str3 = "bomb_hop_data" .. "\\" .. game:GetService("Players").LocalPlayer.Name
 								local v48
 
 								if isfolder(str3) then
@@ -19981,7 +19981,7 @@ local function fn3(arg)
 										local v51 = getrawmetatable(game)
 										local namecall = v51.__namecall
 										setreadonly(v51, false)
-										v51.__namecall = getgenv().KasumiOriginalNamecall
+										v51.__namecall = getgenv().BombOriginalNamecall
 
 										local ok, result2 = pcall(function()
 											return fn(
@@ -19997,11 +19997,11 @@ local function fn3(arg)
 										end
 
 										if result2 then
-											if not isfolder("kasumi_hop_data") then
-												makefolder("kasumi_hop_data")
+											if not isfolder("bomb_hop_data") then
+												makefolder("bomb_hop_data")
 											end
 
-											local str3 = "kasumi_hop_data"
+											local str3 = "bomb_hop_data"
 												.. "\\"
 												.. game:GetService("Players").LocalPlayer.Name
 											local v52
@@ -24320,8 +24320,8 @@ local function fn3(arg)
 local hookEnvironment = getgenv()
 local old, isRealExecutor = gg.__namecall, type(identifyexecutor)=="function" and tostring(identifyexecutor()):lower()=="real"
 if isRealExecutor then old=function(self, ...) return self[getnamecallmethod()](self, ...) end end
-if isRealExecutor or not getgenv().KasumiOriginalNamecall then
-    getgenv().KasumiOriginalNamecall = old
+if isRealExecutor or not getgenv().BombOriginalNamecall then
+    getgenv().BombOriginalNamecall = old
 end
 setreadonly(gg, false)
 local function handler(self, ...)
@@ -24670,8 +24670,8 @@ setreadonly(gg, true)
 						pcall(fn16, v28)
 					end
 
-					if getgenv().KasumiLowCpuConnection then
-						getgenv().KasumiLowCpuConnection:Disconnect()
+					if getgenv().BombLowCpuConnection then
+						getgenv().BombLowCpuConnection:Disconnect()
 					end
 
 					local descendantAdded = game.DescendantAdded
@@ -24680,7 +24680,7 @@ setreadonly(gg, true)
 						task.defer(pcall, fn16, arg2)
 					end
 
-					getgenv().KasumiLowCpuConnection = descendantAdded:Connect(fn17)
+					getgenv().BombLowCpuConnection = descendantAdded:Connect(fn17)
 					local v28, v29, v30 = ipairs(Lighting_:GetChildren())
 					local v31 = __geniter(v28, v29, v30)
 
@@ -25623,10 +25623,10 @@ setreadonly(gg, true)
 			do
 				local function fn15(arg2)
 					GetInventory()
-					local kasumiInventoryCache = getgenv().KasumiInventoryCache
+					local bombInventoryCache = getgenv().BombInventoryCache
 
-					if type(kasumiInventoryCache) == "table" and type(kasumiInventoryCache.ByType) == "table" then
-						local v20 = kasumiInventoryCache.ByType[arg2]
+					if type(bombInventoryCache) == "table" and type(bombInventoryCache.ByType) == "table" then
+						local v20 = bombInventoryCache.ByType[arg2]
 						if v20 then
 							return v20
 						end
@@ -25643,10 +25643,10 @@ setreadonly(gg, true)
 					return true
 				end
 				GetInventory()
-				local kasumiInventoryCache = getgenv().KasumiInventoryCache
+				local bombInventoryCache = getgenv().BombInventoryCache
 
-				if type(kasumiInventoryCache) == "table" and type(kasumiInventoryCache.ByName) == "table" then
-					local flag7 = kasumiInventoryCache.ByName[arg2] ~= nil
+				if type(bombInventoryCache) == "table" and type(bombInventoryCache.ByName) == "table" then
+					local flag7 = bombInventoryCache.ByName[arg2] ~= nil
 					if flag7 then
 						return flag7
 					end
@@ -25657,10 +25657,10 @@ setreadonly(gg, true)
 
 			GetM = function(arg2)
 				GetInventory()
-				local kasumiInventoryCache = getgenv().KasumiInventoryCache
+				local bombInventoryCache = getgenv().BombInventoryCache
 
-				if type(kasumiInventoryCache) == "table" and type(kasumiInventoryCache.Materials) == "table" then
-					local num = tonumber(kasumiInventoryCache.Materials[arg2])
+				if type(bombInventoryCache) == "table" and type(bombInventoryCache.Materials) == "table" then
+					local num = tonumber(bombInventoryCache.Materials[arg2])
 					if num then
 						return num
 					end
@@ -25992,7 +25992,7 @@ setreadonly(gg, true)
 			t1113.Display = t1113.v21.Display
 			t1113.BindableEvent = Instance.new("BindableEvent")
 			local bindableEvent = t1113.BindableEvent
-			getgenv().KasumiRawNotice = bindableEvent
+			getgenv().BombRawNotice = bindableEvent
 
 			t1113.v21.Display = function(arg2, ...)
 				if type(arg2.Text) == "string" then
@@ -33447,10 +33447,10 @@ setreadonly(gg, true)
 						return nil
 					end
 
-					local kasumiInventoryCache = getgenv().KasumiInventoryCache
-					local shadowSovereign = type(kasumiInventoryCache) == "table"
-						and type(kasumiInventoryCache.ByName) == "table"
-						and kasumiInventoryCache.ByName["Shadow Sovereign"]
+					local bombInventoryCache = getgenv().BombInventoryCache
+					local shadowSovereign = type(bombInventoryCache) == "table"
+						and type(bombInventoryCache.ByName) == "table"
+						and bombInventoryCache.ByName["Shadow Sovereign"]
 					local flag7
 
 					if type(shadowSovereign) ~= "table" then
@@ -45708,10 +45708,10 @@ setreadonly(gg, true)
 					name = "UnknownPlayer"
 				end
 
-				local str3 = "KasumiHub/save2" .. "/" .. name .. ".json"
+				local str3 = "BombHub/save2" .. "/" .. name .. ".json"
 
-				if isfolder and not isfolder("KasumiHub/save2") then
-					makefolder("KasumiHub/save2")
+				if isfolder and not isfolder("BombHub/save2") then
+					makefolder("BombHub/save2")
 				end
 
 				if isfile and isfile(str3) then
@@ -45737,14 +45737,14 @@ setreadonly(gg, true)
 					end
 				end
 
-				t1113.KasumiConfig = getgenv().KasumiConfig
+				t1113.BombConfig = getgenv().BombConfig
 
-				if type(t1113.KasumiConfig) == "table" then
-					for v41, v42 in pairs(t1113.KasumiConfig) do
+				if type(t1113.BombConfig) == "table" then
+					for v41, v42 in pairs(t1113.BombConfig) do
 						getgenv().Flags[v41] = v42
 					end
 
-					getgenv().KasumiConfig = nil
+					getgenv().BombConfig = nil
 
 					if writefile then
 						writefile(str3, HttpService:JSONEncode(getgenv().Flags))
@@ -46089,12 +46089,12 @@ setreadonly(gg, true)
 							if v41.Name ~= "ParagraphBody" then
 								break
 							end
-							local attribute = v41.Parent:GetAttribute("KasumiParagraphText") or v41.Text
-							v41.Parent:SetAttribute("KasumiParagraphText", attribute)
+							local attribute = v41.Parent:GetAttribute("BombParagraphText") or v41.Text
+							v41.Parent:SetAttribute("BombParagraphText", attribute)
 							v42 = t1113.fn15(attribute)
 						else
-							local attribute = v41:GetAttribute("KasumiDescription") or v41.Text
-							v41:SetAttribute("KasumiDescription", attribute)
+							local attribute = v41:GetAttribute("BombDescription") or v41.Text
+							v41:SetAttribute("BombDescription", attribute)
 							v42 = fn9(attribute)
 						end
 
@@ -46111,7 +46111,7 @@ setreadonly(gg, true)
 			end
 
 			fn11 = function(arg2, arg3)
-				arg2.Instance:SetAttribute("KasumiParagraphText", arg3)
+				arg2.Instance:SetAttribute("BombParagraphText", arg3)
 				local set = arg2.Set
 				local v36 = table.pack(t1113.fn15(arg3))
 				table.unpack(v36, 1, v36.n)
@@ -46158,14 +46158,14 @@ setreadonly(gg, true)
 			local v37 = Window:AddTab({ Name = "Discord", Icon = "ⓘ" })
 
 			v37:AddParagraph({
-				Title = "Kasumi | Community",
+				Title = "Bomb Hub | Official Script",
 				Text = "Join our discord community to receive information about the next update",
 			})
 
 			v37:Button({
-				Name = "Copy Link Discord",
+				Name = "Copy Discord Invite",
 				Callback = function()
-					setclipboard("https://discord.gg/kasumi")
+					setclipboard("https://discord.gg/27DscjKAAS")
 					Window:Notify({ Title = "Thành Công", Text = fn9("Đã chép link Discord!"), Duration = 3 })
 				end,
 			})
@@ -47317,7 +47317,7 @@ setreadonly(gg, true)
 			end
 		end)
 
-		t1113.Gacha = { File = "KasumiHub/gacha_" .. plr.UserId .. ".json", Saved = {}, Retry = {}, Far = 0 }
+		t1113.Gacha = { File = "BombHub/gacha_" .. plr.UserId .. ".json", Saved = {}, Retry = {}, Far = 0 }
 
 		pcall(function()
 			local data = game:GetService("HttpService"):JSONDecode(readfile(t1113.Gacha.File))
@@ -48581,7 +48581,7 @@ setreadonly(gg, true)
 			if v23 then
 				json = flag7
 			else
-				json = t1113.NextServer("kasumi_hop_data/visited.json", arg2)
+				json = t1113.NextServer("bomb_hop_data/visited.json", arg2)
 			end
 
 			if not json then
@@ -48595,7 +48595,7 @@ setreadonly(gg, true)
 			)
 		end
 
-		t1113.FindFile = "kasumi_hop_data/find.json"
+		t1113.FindFile = "bomb_hop_data/find.json"
 
 		t1113.StopFind = function()
 			t1113.FindRun = nil
@@ -48624,8 +48624,8 @@ setreadonly(gg, true)
 						local v28 = pcall
 
 						local function fn16()
-							if not isfolder("kasumi_hop_data") then
-								makefolder("kasumi_hop_data")
+							if not isfolder("bomb_hop_data") then
+								makefolder("bomb_hop_data")
 							end
 
 							writefile(t1113.FindFile, HttpService2:JSONEncode({ event = v23, untilAt = n9 }))
@@ -48642,8 +48642,8 @@ setreadonly(gg, true)
 						local v28 = pcall
 
 						local function fn16()
-							if not isfolder("kasumi_hop_data") then
-								makefolder("kasumi_hop_data")
+							if not isfolder("bomb_hop_data") then
+								makefolder("bomb_hop_data")
 							end
 
 							writefile(t1113.FindFile, HttpService2:JSONEncode({ event = v23, untilAt = n9 }))
@@ -54323,7 +54323,7 @@ setreadonly(gg, true)
 															v37 = getrawmetatable(game)
 															namecall = v37.__namecall
 															setreadonly(v37, false)
-															v37.__namecall = getgenv().KasumiOriginalNamecall
+															v37.__namecall = getgenv().BombOriginalNamecall
 
 															setreadonly(v37, true)
 														else
@@ -54427,7 +54427,7 @@ setreadonly(gg, true)
 
 														if
 															v37
-															and v37.__namecall == getgenv().KasumiOriginalNamecall
+															and v37.__namecall == getgenv().BombOriginalNamecall
 														then
 															setreadonly(v37, false)
 															v37.__namecall = namecall
@@ -54481,7 +54481,7 @@ setreadonly(gg, true)
 													v37 = getrawmetatable(game)
 													namecall = v37.__namecall
 													setreadonly(v37, false)
-													v37.__namecall = getgenv().KasumiOriginalNamecall
+													v37.__namecall = getgenv().BombOriginalNamecall
 
 													setreadonly(v37, true)
 												else
@@ -54565,7 +54565,7 @@ setreadonly(gg, true)
 
 												v44(fn18)
 
-												if v37 and v37.__namecall == getgenv().KasumiOriginalNamecall then
+												if v37 and v37.__namecall == getgenv().BombOriginalNamecall then
 													setreadonly(v37, false)
 													v37.__namecall = namecall
 													setreadonly(v37, true)
@@ -54711,7 +54711,7 @@ setreadonly(gg, true)
 													v37 = getrawmetatable(game)
 													namecall = v37.__namecall
 													setreadonly(v37, false)
-													v37.__namecall = getgenv().KasumiOriginalNamecall
+													v37.__namecall = getgenv().BombOriginalNamecall
 
 													setreadonly(v37, true)
 												else
@@ -54795,7 +54795,7 @@ setreadonly(gg, true)
 
 												v44(fn18)
 
-												if v37 and v37.__namecall == getgenv().KasumiOriginalNamecall then
+												if v37 and v37.__namecall == getgenv().BombOriginalNamecall then
 													setreadonly(v37, false)
 													v37.__namecall = namecall
 													setreadonly(v37, true)
@@ -54843,7 +54843,7 @@ setreadonly(gg, true)
 													v37 = getrawmetatable(game)
 													namecall = v37.__namecall
 													setreadonly(v37, false)
-													v37.__namecall = getgenv().KasumiOriginalNamecall
+													v37.__namecall = getgenv().BombOriginalNamecall
 
 													setreadonly(v37, true)
 												else
@@ -54927,7 +54927,7 @@ setreadonly(gg, true)
 
 												v44(fn18)
 
-												if v37 and v37.__namecall == getgenv().KasumiOriginalNamecall then
+												if v37 and v37.__namecall == getgenv().BombOriginalNamecall then
 													setreadonly(v37, false)
 													v37.__namecall = namecall
 													setreadonly(v37, true)
@@ -54973,7 +54973,7 @@ setreadonly(gg, true)
 												v37 = getrawmetatable(game)
 												namecall = v37.__namecall
 												setreadonly(v37, false)
-												v37.__namecall = getgenv().KasumiOriginalNamecall
+												v37.__namecall = getgenv().BombOriginalNamecall
 
 												setreadonly(v37, true)
 											else
@@ -55057,7 +55057,7 @@ setreadonly(gg, true)
 
 											v44(fn18)
 
-											if v37 and v37.__namecall == getgenv().KasumiOriginalNamecall then
+											if v37 and v37.__namecall == getgenv().BombOriginalNamecall then
 												setreadonly(v37, false)
 												v37.__namecall = namecall
 												setreadonly(v37, true)
@@ -84368,7 +84368,7 @@ setreadonly(gg, true)
 
 		fn12 = function(arg2)
 			local itemId = arg2.ItemId
-			return getgenv().KasumiInventoryModules.Config.match(itemId):unwrap().Quality
+			return getgenv().BombInventoryModules.Config.match(itemId):unwrap().Quality
 		end
 
 		t1113.fn38 = function()
@@ -97121,7 +97121,7 @@ setreadonly(gg, true)
 																humanoid:UnequipTools()
 																task.wait(0.2)
 																local str3 = ""
-																local event = getgenv().KasumiRawNotice.Event
+																local event = getgenv().BombRawNotice.Event
 																local connect = event.Connect
 
 																local function fn16(arg2)
@@ -99698,7 +99698,7 @@ setreadonly(gg, true)
 						if v26 then
 							return not v26
 						end
-						return type(getgenv().KasumiInventoryCache) == "table"
+						return type(getgenv().BombInventoryCache) == "table"
 					end
 				end
 			end
@@ -100620,7 +100620,7 @@ setreadonly(gg, true)
 
 		t1113.Toggle69(v9, t1113.v274)
 		local screenGui = Instance.new("ScreenGui")
-		screenGui.Name = "KasumiPvPAimCircle"
+		screenGui.Name = "BombPvPAimCircle"
 		screenGui.IgnoreGuiInset = true
 		screenGui.ResetOnSpawn = false
 		screenGui.DisplayOrder = 100
@@ -102203,7 +102203,7 @@ setreadonly(gg, true)
 				if _G.SlapDodgeState.SavedNamecall then
 					local v24 = getrawmetatable(game)
 
-					if v24.__namecall == getgenv().KasumiOriginalNamecall then
+					if v24.__namecall == getgenv().BombOriginalNamecall then
 						setreadonly(v24, false)
 						v24.__namecall = _G.SlapDodgeState.SavedNamecall
 						setreadonly(v24, true)
@@ -102321,7 +102321,7 @@ setreadonly(gg, true)
 										if autoSlapDodge then
 											if fishSlapMinigame then
 												if not fishSlapMinigame.Enabled then
-													if v19.__namecall == getgenv().KasumiOriginalNamecall then
+													if v19.__namecall == getgenv().BombOriginalNamecall then
 														setreadonly(v19, false)
 														v19.__namecall = slapDodgeState.SavedNamecall
 														v20 = setreadonly
@@ -102332,7 +102332,7 @@ setreadonly(gg, true)
 													slapDodgeState.SavedNamecall = nil
 												end
 											else
-												if v19.__namecall == getgenv().KasumiOriginalNamecall then
+												if v19.__namecall == getgenv().BombOriginalNamecall then
 													setreadonly(v19, false)
 													v19.__namecall = slapDodgeState.SavedNamecall
 													v20 = setreadonly
@@ -102343,7 +102343,7 @@ setreadonly(gg, true)
 												slapDodgeState.SavedNamecall = nil
 											end
 										else
-											if v19.__namecall == getgenv().KasumiOriginalNamecall then
+											if v19.__namecall == getgenv().BombOriginalNamecall then
 												setreadonly(v19, false)
 												v19.__namecall = slapDodgeState.SavedNamecall
 												v20 = setreadonly
@@ -102357,7 +102357,7 @@ setreadonly(gg, true)
 								else
 									slapDodgeState.SavedNamecall = v19.__namecall
 									setreadonly(v19, false)
-									v19.__namecall = getgenv().KasumiOriginalNamecall
+									v19.__namecall = getgenv().BombOriginalNamecall
 									setreadonly(v19, true)
 								end
 							elseif slapDodgeState.SavedNamecall then
@@ -102366,7 +102366,7 @@ setreadonly(gg, true)
 								if autoSlapDodge then
 									if fishSlapMinigame then
 										if not fishSlapMinigame.Enabled then
-											if v19.__namecall == getgenv().KasumiOriginalNamecall then
+											if v19.__namecall == getgenv().BombOriginalNamecall then
 												setreadonly(v19, false)
 												v19.__namecall = slapDodgeState.SavedNamecall
 												v20 = setreadonly
@@ -102377,7 +102377,7 @@ setreadonly(gg, true)
 											slapDodgeState.SavedNamecall = nil
 										end
 									else
-										if v19.__namecall == getgenv().KasumiOriginalNamecall then
+										if v19.__namecall == getgenv().BombOriginalNamecall then
 											setreadonly(v19, false)
 											v19.__namecall = slapDodgeState.SavedNamecall
 											v20 = setreadonly
@@ -102388,7 +102388,7 @@ setreadonly(gg, true)
 										slapDodgeState.SavedNamecall = nil
 									end
 								else
-									if v19.__namecall == getgenv().KasumiOriginalNamecall then
+									if v19.__namecall == getgenv().BombOriginalNamecall then
 										setreadonly(v19, false)
 										v19.__namecall = slapDodgeState.SavedNamecall
 										v20 = setreadonly
@@ -102405,7 +102405,7 @@ setreadonly(gg, true)
 							if autoSlapDodge then
 								if fishSlapMinigame then
 									if not fishSlapMinigame.Enabled then
-										if v19.__namecall == getgenv().KasumiOriginalNamecall then
+										if v19.__namecall == getgenv().BombOriginalNamecall then
 											setreadonly(v19, false)
 											v19.__namecall = slapDodgeState.SavedNamecall
 											v20 = setreadonly
@@ -102416,7 +102416,7 @@ setreadonly(gg, true)
 										slapDodgeState.SavedNamecall = nil
 									end
 								else
-									if v19.__namecall == getgenv().KasumiOriginalNamecall then
+									if v19.__namecall == getgenv().BombOriginalNamecall then
 										setreadonly(v19, false)
 										v19.__namecall = slapDodgeState.SavedNamecall
 										v20 = setreadonly
@@ -102427,7 +102427,7 @@ setreadonly(gg, true)
 									slapDodgeState.SavedNamecall = nil
 								end
 							else
-								if v19.__namecall == getgenv().KasumiOriginalNamecall then
+								if v19.__namecall == getgenv().BombOriginalNamecall then
 									setreadonly(v19, false)
 									v19.__namecall = slapDodgeState.SavedNamecall
 									v20 = setreadonly
@@ -102442,7 +102442,7 @@ setreadonly(gg, true)
 						if _G.Auto_Slap_Dodge then
 							if fishSlapMinigame then
 								if not fishSlapMinigame.Enabled then
-									if v19.__namecall == getgenv().KasumiOriginalNamecall then
+									if v19.__namecall == getgenv().BombOriginalNamecall then
 										setreadonly(v19, false)
 										v19.__namecall = slapDodgeState.SavedNamecall
 										v20 = setreadonly
@@ -102453,7 +102453,7 @@ setreadonly(gg, true)
 									slapDodgeState.SavedNamecall = nil
 								end
 							else
-								if v19.__namecall == getgenv().KasumiOriginalNamecall then
+								if v19.__namecall == getgenv().BombOriginalNamecall then
 									setreadonly(v19, false)
 									v19.__namecall = slapDodgeState.SavedNamecall
 									v20 = setreadonly
@@ -102464,7 +102464,7 @@ setreadonly(gg, true)
 								slapDodgeState.SavedNamecall = nil
 							end
 						else
-							if v19.__namecall == getgenv().KasumiOriginalNamecall then
+							if v19.__namecall == getgenv().BombOriginalNamecall then
 								setreadonly(v19, false)
 								v19.__namecall = slapDodgeState.SavedNamecall
 								v20 = setreadonly
@@ -103881,7 +103881,7 @@ setreadonly(gg, true)
 								end
 							else
 								billboardGui = Instance.new("BillboardGui")
-								billboardGui.Name = "KASUMI_" .. v19
+								billboardGui.Name = "BOMB_" .. v19
 								billboardGui.Adornee = v20
 								billboardGui.AlwaysOnTop = true
 								billboardGui.ExtentsOffset = Vector3.new(0, 1, 0)
@@ -103932,7 +103932,7 @@ setreadonly(gg, true)
 							end
 						else
 							billboardGui = Instance.new("BillboardGui")
-							billboardGui.Name = "KASUMI_" .. v19
+							billboardGui.Name = "BOMB_" .. v19
 							billboardGui.Adornee = v20
 							billboardGui.AlwaysOnTop = true
 							billboardGui.ExtentsOffset = Vector3.new(0, 1, 0)
@@ -104697,7 +104697,7 @@ setreadonly(gg, true)
 											end
 										else
 											part2 = Instance.new("Part")
-											part2.Name = "KASUMI_Npc_" .. v22
+											part2.Name = "BOMB_Npc_" .. v22
 											part2.Size = Vector3.one
 											part2.Transparency = 1
 											part2.Anchored = true
@@ -104713,7 +104713,7 @@ setreadonly(gg, true)
 										end
 									else
 										part2 = Instance.new("Part")
-										part2.Name = "KASUMI_Npc_" .. v22
+										part2.Name = "BOMB_Npc_" .. v22
 										part2.Size = Vector3.one
 										part2.Transparency = 1
 										part2.Anchored = true
@@ -105068,7 +105068,7 @@ setreadonly(gg, true)
 										end
 									else
 										part2 = Instance.new("Part")
-										part2.Name = "KASUMI_Npc_" .. v22
+										part2.Name = "BOMB_Npc_" .. v22
 										part2.Size = Vector3.one
 										part2.Transparency = 1
 										part2.Anchored = true
@@ -105084,7 +105084,7 @@ setreadonly(gg, true)
 									end
 								else
 									part2 = Instance.new("Part")
-									part2.Name = "KASUMI_Npc_" .. v22
+									part2.Name = "BOMB_Npc_" .. v22
 									part2.Size = Vector3.one
 									part2.Transparency = 1
 									part2.Anchored = true
@@ -105312,7 +105312,7 @@ setreadonly(gg, true)
 									end
 								else
 									part2 = Instance.new("Part")
-									part2.Name = "KASUMI_Npc_" .. v22
+									part2.Name = "BOMB_Npc_" .. v22
 									part2.Size = Vector3.one
 									part2.Transparency = 1
 									part2.Anchored = true
@@ -105328,7 +105328,7 @@ setreadonly(gg, true)
 								end
 							else
 								part2 = Instance.new("Part")
-								part2.Name = "KASUMI_Npc_" .. v22
+								part2.Name = "BOMB_Npc_" .. v22
 								part2.Size = Vector3.one
 								part2.Transparency = 1
 								part2.Anchored = true
@@ -105591,7 +105591,7 @@ setreadonly(gg, true)
 									end
 								else
 									part2 = Instance.new("Part")
-									part2.Name = "KASUMI_Npc_" .. v22
+									part2.Name = "BOMB_Npc_" .. v22
 									part2.Size = Vector3.one
 									part2.Transparency = 1
 									part2.Anchored = true
@@ -105607,7 +105607,7 @@ setreadonly(gg, true)
 								end
 							else
 								part2 = Instance.new("Part")
-								part2.Name = "KASUMI_Npc_" .. v22
+								part2.Name = "BOMB_Npc_" .. v22
 								part2.Size = Vector3.one
 								part2.Transparency = 1
 								part2.Anchored = true
@@ -107341,7 +107341,7 @@ setreadonly(gg, true)
 				local v29 = v7:AddParagraph({ Title = "CDK Status", Text = "Đang kiểm tra..." })
 
 				v29.Refresh = function(arg2)
-					if arg2.Instance:GetAttribute("KasumiParagraphText") ~= "Đã có Cursed Dual Katana." then
+					if arg2.Instance:GetAttribute("BombParagraphText") ~= "Đã có Cursed Dual Katana." then
 						local str3
 
 						if _G.AutoCDKFully then
@@ -130127,8 +130127,8 @@ setreadonly(gg, true)
 
 			tbl5.Callback = function(autoLairHop)
 				if not autoLairHop and _G.AutoLairHop then
-					getgenv().KasumiLairStop = nil
-					pcall(delfile, "kasumi_hop_data/lair_hop.json")
+					getgenv().BombLairStop = nil
+					pcall(delfile, "bomb_hop_data/lair_hop.json")
 				end
 
 				_G.AutoLairHop = autoLairHop
@@ -130257,7 +130257,7 @@ setreadonly(gg, true)
 											else
 												jobId = game.JobId
 
-												if getgenv().KasumiLairStop ~= jobId then
+												if getgenv().BombLairStop ~= jobId then
 													str3 = t1113.HopHold()
 												else
 													str3 = "Đã dừng dò, bật lại Hop Find Lair để dò tiếp"
@@ -130273,7 +130273,7 @@ setreadonly(gg, true)
 
 													fn19 = function()
 														writefile(
-															"kasumi_hop_data/lair_hop.json",
+															"bomb_hop_data/lair_hop.json",
 															game:GetService("HttpService")
 																:JSONEncode({ at = os.time(), count = 0 })
 														)
@@ -130301,7 +130301,7 @@ setreadonly(gg, true)
 											else
 												jobId = game.JobId
 
-												if getgenv().KasumiLairStop ~= jobId then
+												if getgenv().BombLairStop ~= jobId then
 													str3 = t1113.HopHold()
 												else
 													str3 = "Đã dừng dò, bật lại Hop Find Lair để dò tiếp"
@@ -130317,7 +130317,7 @@ setreadonly(gg, true)
 
 													fn19 = function()
 														writefile(
-															"kasumi_hop_data/lair_hop.json",
+															"bomb_hop_data/lair_hop.json",
 															game:GetService("HttpService")
 																:JSONEncode({ at = os.time(), count = 0 })
 														)
@@ -152557,7 +152557,7 @@ setreadonly(gg, true)
 							_L.s6_76 = function(arg2)
 								local v60 = nil
 								local flag6 = false
-								local event = getgenv().KasumiRawNotice.Event
+								local event = getgenv().BombRawNotice.Event
 								local v61 = event
 								local connect = event.Connect
 
@@ -153734,12 +153734,12 @@ setreadonly(gg, true)
 										and not GetIn("Rainbow Saviour")
 									then
 										local v60 = type
-										local kasumiInventoryCache = getgenv().KasumiInventoryCache
+										local bombInventoryCache = getgenv().BombInventoryCache
 
-										if v60(kasumiInventoryCache) == "table" then
+										if v60(bombInventoryCache) == "table" then
 											local v61 = Window
 
-											if not kasumiInventoryCache then
+											if not bombInventoryCache then
 												tbl16.v476 = false
 												tbl16.v478 = false
 												return
@@ -177939,15 +177939,15 @@ return main(...)
 		local tbl5 = { Name = "Copy Config", Desc = "Copy config. Dán vào executor trước khi chạy Bomb Hub." }
 
 		local function callback()
-			local str3 = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().KasumiConfig=h:JSONDecode(j)"):format(
+			local str3 = ("local h=game:GetService(%q);local p=game:GetService(%q).LocalPlayer;local j=%q;if makefolder and isfolder then if not isfolder(%q) then makefolder(%q) end;if not isfolder(%q) then makefolder(%q) end end;if writefile then writefile(%q..p.Name..%q,j) end;getgenv().BombConfig=h:JSONDecode(j)"):format(
 				"HttpService",
 				"Players",
 				HttpService:JSONEncode(getgenv().Flags),
-				"KasumiHub",
-				"KasumiHub",
-				"KasumiHub/save2",
-				"KasumiHub/save2",
-				"KasumiHub/save2/",
+				"BombHub",
+				"BombHub",
+				"BombHub/save2",
+				"BombHub/save2",
+				"BombHub/save2/",
 				".json"
 			)
 			setclipboard(str3)
@@ -177968,7 +177968,7 @@ return main(...)
 		local tbl5 = { Name = "Reset Config", Desc = "Xóa toàn bộ cài đặt đã lưu trước đó" }
 
 		local function callback()
-			local str3 = "KasumiHub/save2" .. "/" .. game:GetService("Players").LocalPlayer.Name .. ".json"
+			local str3 = "BombHub/save2" .. "/" .. game:GetService("Players").LocalPlayer.Name .. ".json"
 
 			if isfile and isfile(str3) then
 				delfile(str3)
@@ -178186,15 +178186,15 @@ return main(...)
 							return 200
 						end
 
-						local kasumiInventoryModules = getgenv().KasumiInventoryModules
+						local bombInventoryModules = getgenv().BombInventoryModules
 						local v34 = pcall
 
 						local function fn18()
 							local n15
 
 							if
-								kasumiInventoryModules.Service:ReadItem(
-									kasumiInventoryModules.Keys.IS_EQUIPPED,
+								bombInventoryModules.Service:ReadItem(
+									bombInventoryModules.Keys.IS_EQUIPPED,
 									v27.ItemId,
 									v27.NetworkedUID
 								) ~= true
@@ -178205,10 +178205,10 @@ return main(...)
 								n15 = now + 2
 
 								while true do
-									local service = kasumiInventoryModules.Service
+									local service = bombInventoryModules.Service
 									local v35 = service
 									local readItem = service.ReadItem
-									local isEquipped = kasumiInventoryModules.Keys.IS_EQUIPPED
+									local isEquipped = bombInventoryModules.Keys.IS_EQUIPPED
 
 									if readItem(v35, isEquipped, v27.ItemId, v27.NetworkedUID) ~= true then
 										if getgenv().Flags.TweenSpeedV4 ~= v21 then
@@ -178229,8 +178229,8 @@ return main(...)
 								n15 = now + 2
 
 								if
-									kasumiInventoryModules.Service:ReadItem(
-										kasumiInventoryModules.Keys.IS_EQUIPPED,
+									bombInventoryModules.Service:ReadItem(
+										bombInventoryModules.Keys.IS_EQUIPPED,
 										v27.ItemId,
 										v27.NetworkedUID
 									) ~= true
@@ -178247,8 +178247,8 @@ return main(...)
 
 									while true do
 										if
-											kasumiInventoryModules.Service:ReadItem(
-												kasumiInventoryModules.Keys.IS_EQUIPPED,
+											bombInventoryModules.Service:ReadItem(
+												bombInventoryModules.Keys.IS_EQUIPPED,
 												v27.ItemId,
 												v27.NetworkedUID
 											) ~= true
@@ -184571,10 +184571,10 @@ local function fn4(arg)
 		return 119722221
 	end
 
-	if getgenv().KasumiHubRunning ~= true then
+	if getgenv().BombHubRunning ~= true then
 		local jobId = game.JobId
 
-		if getgenv().KasumiHubRunning ~= jobId then
+		if getgenv().BombHubRunning ~= jobId then
 			local v4 = bit32.bxor(v2, 331859107)
 			if fn3(v4) + 384627765 ~= 394459804 then
 				return 119722221
